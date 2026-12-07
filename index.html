@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>3D MTB Flow - Tutorial & Freeride Park</title>
+  <title>3D MTB Flow</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -20,10 +20,10 @@
       transform: translateX(-50%);
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: 18px;
       background: rgba(15, 23, 42, 0.85);
       backdrop-filter: blur(8px);
-      padding: 10px 22px;
+      padding: 10px 20px;
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.14);
       font-size: 14px;
@@ -63,7 +63,6 @@
       text-align: center;
       z-index: 12;
       max-width: 90vw;
-      transition: border-color 0.2s, transform 0.2s;
     }
     #tutStepLabel {
       font-size: 11px;
@@ -89,7 +88,7 @@
       top: 68px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.78);
+      background: rgba(15, 23, 42, 0.8);
       border: 1px solid rgba(251, 191, 36, 0.45);
       padding: 6px 16px;
       border-radius: 999px;
@@ -102,7 +101,7 @@
 
     #flipCallout {
       position: fixed;
-      top: 138px;
+      top: 136px;
       left: 50%;
       transform: translateX(-50%);
       font-size: 22px;
@@ -134,10 +133,8 @@
       background: rgba(15, 23, 42, 0.88);
       color: #f8fafc;
       cursor: pointer;
-      transition: transform 0.08s, background 0.15s, border-color 0.15s;
     }
     .flip-btn:hover {
-      background: rgba(30, 41, 59, 0.95);
       border-color: #38bdf8;
     }
     .flip-btn:active, .flip-btn.active {
@@ -177,7 +174,7 @@
     <div id="tutSub">Carve left and right down the trail</div>
   </div>
 
-  <div id="jumpTypeTag">FEATURE: SHARKFIN LIP</div>
+  <div id="jumpTypeTag">LINE: FLOW KICKER</div>
   <div id="flipCallout">BACKFLIP!</div>
 
   <div id="trickButtons">
@@ -200,9 +197,9 @@
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#9ec5e8');
-    scene.fog = new THREE.Fog('#9ec5e8', 70, 240);
+    scene.fog = new THREE.Fog('#9ec5e8', 80, 320);
 
-    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 380);
+    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 450);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -213,12 +210,12 @@
     const hemiLight = new THREE.HemisphereLight('#e0f2fe', '#3f6212', 1.05);
     scene.add(hemiLight);
 
-    const dirLight = new THREE.DirectionalLight('#fffbeb', 1.4);
+    const dirLight = new THREE.DirectionalLight('#fffbeb', 1.35);
     dirLight.castShadow = true;
-    dirLight.shadow.mapSize.set(2048, 2048);
+    dirLight.shadow.mapSize.set(1024, 1024);
     dirLight.shadow.camera.near = 10;
     dirLight.shadow.camera.far = 240;
-    const d = 70;
+    const d = 65;
     dirLight.shadow.camera.left = -d;
     dirLight.shadow.camera.right = d;
     dirLight.shadow.camera.top = d;
@@ -227,69 +224,53 @@
     scene.add(dirLight.target);
 
     let currentMap = 'tutorial';
-
-    const JUMP_NAMES = [
-      'SHARKFIN LIP',
-      'TWIN SPINE ROLLERS',
-      'CANYON DROP LEDGE',
-      'SKY BOOTER'
-    ];
-
-    function smooth01(t) {
-      const c = THREE.MathUtils.clamp(t, 0, 1);
-      return c * c * (3 - 2 * c);
-    }
+    const PARK_JUMPS = ['FLOW KICKER', 'DOUBLE ROLLER', 'BIG BOOTER', 'STEP-DOWN'];
 
     function getGroundY(x, z) {
       let y = -z * (currentMap === 'tutorial' ? 0.1 : 0.14);
 
       if (currentMap === 'tutorial') {
         if (z > 30) {
-          const local = (z - 30) % 70;
+          const local = (z - 30) % 72;
           if (local < 8) {
-            y += smooth01(local / 8) * 1.5;
+            y += (local / 8) * 1.4;
           } else if (local < 18) {
-            y += 1.5;
+            y += 1.4;
           } else if (local < 26) {
-            y += (1 - smooth01((local - 18) / 8)) * 1.5;
+            y += 1.4 - ((local - 18) / 8) * 1.4;
           }
         }
       } else {
-        // Map 2: Smooth, distinct jump shapes every 74 units
-        if (z > 24) {
-          const sectionIndex = Math.floor((z - 24) / 74);
-          const type = sectionIndex % 4;
-          const local = (z - 24) % 74;
+        if (z > 25) {
+          const idx = Math.floor((z - 25) / 75);
+          const type = idx % 4;
+          const local = (z - 25) % 75;
 
           if (type === 0) {
-            // 1. Sharkfin Lip: progressive upward kick + smooth landing transition
-            if (local < 10) {
-              y += Math.pow(local / 10, 1.85) * 3.1;
-            } else if (local < 22) {
-              y += 3.1 * (1 - smooth01((local - 10) / 12));
+            if (local < 11) {
+              y += Math.pow(local / 11, 1.55) * 3.4;
+            } else if (local < 23) {
+              y += 3.4 * (1 - (local - 11) / 12);
             }
           } else if (type === 1) {
-            // 2. Twin Spine Rollers: two smooth rollers with a clean valley between
             if (local < 11) {
-              y += Math.sin((local / 11) * Math.PI) * 2.1;
-            } else if (local >= 15 && local < 28) {
-              y += Math.sin(((local - 15) / 13) * Math.PI) * 2.9;
+              y += Math.sin((local / 11) * Math.PI) * 2.4;
+            } else if (local >= 16 && local < 29) {
+              y += Math.sin(((local - 16) / 13) * Math.PI) * 3.2;
             }
           } else if (type === 2) {
-            // 3. Canyon Drop Ledge: smooth rise to deck, then smooth drop-off
-            if (local < 7) {
-              y += smooth01(local / 7) * 1.8;
-            } else if (local < 16) {
-              y += 1.8;
-            } else if (local < 26) {
-              y += 1.8 - smooth01((local - 16) / 10) * 3.2;
+            if (local < 14) {
+              y += Math.pow(local / 14, 1.6) * 4.8;
+            } else if (local < 28) {
+              y += 4.8 * (1 - (local - 14) / 14);
             }
-          } else if (type === 3) {
-            // 4. Sky Booter: tall smooth launch ramp + clean landing slope
-            if (local < 13) {
-              y += Math.pow(local / 13, 1.6) * 4.5;
-            } else if (local < 27) {
-              y += 4.5 * (1 - smooth01((local - 13) / 14));
+          } else {
+            if (local < 9) {
+              y += (local / 9) * 2.2;
+            } else if (local < 16) {
+              y += 2.2;
+            } else if (local < 26) {
+              y += 2.2 - ((local - 16) / 10) * 3.2;
             }
           }
         }
@@ -297,15 +278,15 @@
 
       const edgeDist = Math.abs(x);
       if (edgeDist > 16) {
-        y += Math.pow((edgeDist - 16) * 0.2, 1.45);
+        y += Math.pow((edgeDist - 16) * 0.2, 1.4);
       }
       return y;
     }
 
-    // Long terrain strip streamed smoothly ahead of the player
-    const chunkLength = 320;
-    const chunkWidth = 120;
-    const segX = 60;
+    // Extra-long terrain strip streamed frequently so ground never disappears
+    const chunkLength = 420;
+    const chunkWidth = 140;
+    const segX = 56;
     const segZ = 180;
 
     const terrainGeo = new THREE.PlaneGeometry(chunkWidth, chunkLength, segX, segZ);
@@ -345,48 +326,6 @@
       terrainGeo.computeVertexNormals();
     }
 
-    // Feature gates on Map 2
-    const jumpMarkers = [];
-    const postGeo = new THREE.CylinderGeometry(0.12, 0.12, 3.2, 8);
-    const bannerGeo = new THREE.BoxGeometry(8.6, 0.45, 0.18);
-    const markerColors = ['#ef4444', '#f59e0b', '#a855f7', '#38bdf8'];
-
-    for (let i = 0; i < 6; i++) {
-      const group = new THREE.Group();
-      const color = markerColors[i % markerColors.length];
-      const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.4 });
-
-      const leftPost = new THREE.Mesh(postGeo, mat);
-      leftPost.position.set(-4.3, 1.6, 0);
-      leftPost.castShadow = true;
-      group.add(leftPost);
-
-      const rightPost = new THREE.Mesh(postGeo, mat);
-      rightPost.position.set(4.3, 1.6, 0);
-      rightPost.castShadow = true;
-      group.add(rightPost);
-
-      const topBar = new THREE.Mesh(bannerGeo, mat);
-      topBar.position.set(0, 3.1, 0);
-      topBar.castShadow = true;
-      group.add(topBar);
-
-      scene.add(group);
-      jumpMarkers.push({ group, index: i });
-    }
-
-    function syncJumpMarkers(playerZ) {
-      const show = currentMap === 'park';
-      for (const m of jumpMarkers) {
-        m.group.visible = show;
-        if (!show) continue;
-        const baseIdx = Math.max(0, Math.floor((playerZ - 10) / 74)) + m.index;
-        const mz = 24 + baseIdx * 74;
-        m.group.position.set(0, getGroundY(0, mz), mz);
-      }
-    }
-
-    // Pine trees
     const trees = [];
     const trunkGeo = new THREE.CylinderGeometry(0.18, 0.28, 3.2, 6);
     const trunkMat = new THREE.MeshStandardMaterial({ color: '#4a2e1b', roughness: 0.9 });
@@ -411,15 +350,13 @@
 
       const side = i % 2 === 0 ? -1 : 1;
       const tx = side * (7.5 + Math.random() * 28);
-      const tz = Math.random() * 210 - 15;
+      const tz = Math.random() * 260 - 15;
       tree.position.set(tx, getGroundY(tx, tz), tz);
-      const s = 0.8 + Math.random() * 0.7;
-      tree.scale.setScalar(s);
+      tree.scale.setScalar(0.8 + Math.random() * 0.7);
       scene.add(tree);
       trees.push({ mesh: tree, x: tx, z: tz });
     }
 
-    // MTB + Rider + Helmet
     const bikeGroup = new THREE.Group();
     scene.add(bikeGroup);
 
@@ -502,7 +439,6 @@
     visor.castShadow = true;
     headGroup.add(visor);
 
-    // UI Elements
     const keys = {};
     const btnBackflip = document.getElementById('btnBackflip');
     const btnFrontflip = document.getElementById('btnFrontflip');
@@ -514,6 +450,14 @@
     const tutPrompt = document.getElementById('tutPrompt');
     const tutSub = document.getElementById('tutSub');
     const jumpTypeTag = document.getElementById('jumpTypeTag');
+
+    document.querySelectorAll('button').forEach((btn) => {
+      btn.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' || e.key === ' ') {
+          e.preventDefault();
+        }
+      });
+    });
 
     let holdBackflip = false;
     let holdFrontflip = false;
@@ -531,6 +475,7 @@
     function bindFlipButton(el, setFlag) {
       el.addEventListener('pointerdown', (e) => {
         e.preventDefault();
+        el.blur();
         setFlag(true);
         el.classList.add('active');
       });
@@ -550,7 +495,7 @@
       {
         label: 'STEP 1 OF 5 • STEERING',
         prompt: 'Press A or D (Left / Right) to Steer!',
-        sub: 'Carve left and right along the dirt trail'
+        sub: 'Carve left and right down the trail'
       },
       {
         label: 'STEP 2 OF 5 • SPEED CONTROL',
@@ -560,7 +505,7 @@
       {
         label: 'STEP 3 OF 5 • BUNNY HOP',
         prompt: 'Press SPACE to Bunny Hop into the air!',
-        sub: 'Pop over the flat tabletops or straight ground'
+        sub: 'Pop into the air anytime'
       },
       {
         label: 'STEP 4 OF 5 • BACKFLIP',
@@ -585,8 +530,6 @@
         jumpTypeTag.style.display = 'block';
         mapNameEl.textContent = '2: FREERIDE PARK';
         mapSwitchBtn.textContent = 'Back to Tutorial';
-        scene.background.set('#8ab8e6');
-        scene.fog.color.set('#8ab8e6');
         return;
       }
 
@@ -594,8 +537,6 @@
       jumpTypeTag.style.display = 'none';
       mapNameEl.textContent = '1: TUTORIAL';
       mapSwitchBtn.textContent = 'Skip to Map 2';
-      scene.background.set('#9ec5e8');
-      scene.fog.color.set('#9ec5e8');
 
       if (tutStep < TUTORIAL_STEPS.length) {
         const s = TUTORIAL_STEPS[tutStep];
@@ -606,7 +547,7 @@
       } else {
         tutStepLabel.textContent = 'TUTORIAL COMPLETE!';
         tutPrompt.textContent = 'Loading Map 2: Freeride Jump Park...';
-        tutSub.textContent = 'Sharkfins, Twin Spines, Canyon Drops & Sky Booters!';
+        tutSub.textContent = 'Different jump lines ahead!';
         tutorialBanner.style.borderColor = '#4ade80';
       }
     }
@@ -621,7 +562,7 @@
       updateTutorialUI();
     }
 
-    let state, score, flipsCount, lastTerrainZ, camInitialized;
+    let state, score, flipsCount, lastTerrainZ;
 
     function loadMap(mapId) {
       currentMap = mapId;
@@ -635,7 +576,8 @@
       resetState();
     }
 
-    mapSwitchBtn.addEventListener('click', () => {
+    mapSwitchBtn.addEventListener('click', function () {
+      this.blur();
       loadMap(currentMap === 'tutorial' ? 'park' : 'tutorial');
     });
 
@@ -647,7 +589,7 @@
         y: startY,
         z: startZ,
         vx: 0,
-        vz: 8,
+        vz: 8.5,
         vy: 0,
         yaw: 0,
         flipAngle: 0,
@@ -659,22 +601,23 @@
       };
       score = 0;
       flipsCount = 0;
-      lastTerrainZ = startZ + 110;
+      lastTerrainZ = startZ + 140;
       updateTerrainGeometry(lastTerrainZ);
-      syncJumpMarkers(startZ);
 
       for (const t of trees) {
-        t.z = startZ + Math.random() * 200 - 15;
+        t.z = startZ + Math.random() * 260 - 15;
         t.mesh.position.set(t.x, getGroundY(t.x, t.z), t.z);
       }
 
       bikeGroup.position.set(state.x, state.y, state.z);
       camera.position.set(state.x, state.y + 3.4, state.z - 6.8);
       camera.lookAt(state.x, state.y + 1.4, state.z + 12);
-      camInitialized = true;
     }
 
     window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.key === ' ') {
+        e.preventDefault();
+      }
       const k = e.key.toLowerCase();
       keys[k] = true;
       if (k === 'q') { holdBackflip = true; btnBackflip.classList.add('active'); }
@@ -741,11 +684,11 @@
       const heightAboveGround = state.y - groundY;
       const wasGrounded = state.grounded;
 
-      // Launch only on upward jump faces in Map 2
-      if (currentMap === 'park' && state.grounded && state.airTimer <= 0 && slopeZ > 0.18 && state.vz > 9.5) {
-        state.vy = state.vz * slopeZ * 0.95;
+      // Launch cleanly off park jump lips
+      if (currentMap === 'park' && state.grounded && state.airTimer <= 0 && slopeZ > 0.16 && state.vz > 8.5) {
+        state.vy = Math.max(6.5, state.vz * slopeZ * 1.15);
         state.grounded = false;
-        state.airTimer = 0.28;
+        state.airTimer = 0.34;
       }
 
       if (state.airTimer <= 0) {
@@ -757,7 +700,7 @@
       }
 
       if (state.grounded) {
-        const baseDrive = currentMap === 'tutorial' ? 9.0 : 10.5;
+        const baseDrive = currentMap === 'tutorial' ? 9.0 : 11.0;
         state.vz += ((-slopeZ * 11 + (boost ? 12 : 0) - (brake ? 14 : 0) + (baseDrive - state.vz) * 1.4)) * dt;
         state.vz = THREE.MathUtils.clamp(state.vz, 2, 26);
 
@@ -774,25 +717,28 @@
         }
 
         if (hop && state.hopCD <= 0) {
-          state.vy = 8.4;
+          state.vy = 9.0;
           state.grounded = false;
-          state.airTimer = 0.3;
+          state.airTimer = 0.34;
           state.suspension = 0.14;
-          state.hopCD = 0.42;
+          state.hopCD = 0.4;
 
           if (currentMap === 'tutorial' && tutStep === 2) {
             advanceTutorialStep();
           }
         }
 
-        state.flipAngle += (terrainPitch - state.flipAngle) * 18 * dt;
+        // Snap flipAngle cleanly onto nearest full rotation + terrainPitch on ground
+        const twoPi = Math.PI * 2;
+        const nearestTurn = Math.round((state.flipAngle - terrainPitch) / twoPi) * twoPi + terrainPitch;
+        state.flipAngle += (nearestTurn - state.flipAngle) * 20 * dt;
         state.flipAccum = 0;
         document.getElementById('air').textContent = 'GROUND';
       } else {
-        state.vy -= 12.2 * dt;
+        state.vy -= 11.2 * dt;
 
         const flipDir = (holdBackflip ? -1 : 0) + (holdFrontflip ? 1 : 0);
-        const flipSpeed = 6.4;
+        const flipSpeed = 6.8;
         const deltaFlip = flipDir * flipSpeed * dt;
 
         state.flipAngle += deltaFlip;
@@ -843,21 +789,20 @@
       frontWheel.rotation.x += wheelRot;
 
       if (currentMap === 'park' && state.z > 10) {
-        const upcomingSection = Math.floor((state.z + 15 - 24) / 74);
-        const label = JUMP_NAMES[((upcomingSection % 4) + 4) % 4];
-        jumpTypeTag.textContent = `FEATURE: ${label}`;
+        const upcomingSection = Math.floor((state.z + 15 - 25) / 75);
+        const label = PARK_JUMPS[((upcomingSection % 4) + 4) % 4];
+        jumpTypeTag.textContent = `LINE: ${label}`;
       }
 
-      // Stream terrain every 90 units so the front edge is always well past fog/view
-      if (state.z > lastTerrainZ - 90) {
-        lastTerrainZ += 90;
+      // Stream terrain every 70 units well before reaching the front edge
+      if (state.z > lastTerrainZ - 140) {
+        lastTerrainZ += 70;
         updateTerrainGeometry(lastTerrainZ);
-        syncJumpMarkers(state.z);
       }
 
       for (const t of trees) {
         if (t.z < state.z - 25) {
-          t.z = state.z + 150 + Math.random() * 80;
+          t.z = state.z + 220 + Math.random() * 90;
           t.mesh.position.set(t.x, getGroundY(t.x, t.z), t.z);
         }
       }
@@ -871,13 +816,7 @@
         state.y + 3.4,
         state.z - 6.8
       );
-      if (camInitialized) {
-        camera.position.lerp(desiredCamPos, 1 - Math.pow(0.002, dt));
-      } else {
-        camera.position.copy(desiredCamPos);
-        camInitialized = true;
-      }
-
+      camera.position.lerp(desiredCamPos, 1 - Math.pow(0.002, dt));
       camera.lookAt(state.x * 0.85, state.y + 1.4, state.z + 12);
 
       score += state.vz * dt * 2;
@@ -891,4 +830,4 @@
     animate();
   </script>
 </body>
-</html
+</html>l
