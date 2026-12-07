@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Ridge Rider - Bike Stunt Game</title>
+  <style>
+    body {
+      margin: 0;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+      user-select: none;
+    }
+    #hud {
+      display: flex;
+      gap: 26px;
+      background: #1e293b;
+      padding: 10px 24px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #334155;
+      font-size: 17px;
+      font-weight: bold;
+    }
+    .cyan { color: #38bdf8; }
+    .gold { color: #facc15; }
+    .green { color: #4ade80; }
+    canvas {
+      background: linear-gradient(to bottom, #0ea5e9 0%, #7dd3fc 65%, #fde68a 100%);
+      border: 2px solid #475569;
+      border-radius: 8px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+    }
+    #banner {
+      position: absolute;
+      top: 110px;
+      font-size: 24px;
+      font-weight: 900;
+      color: #facc15;
+      text-shadow: 0 3px 10px rgba(0,0,0,0.75);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    #gameOver {
+      position: absolute;
+      background: rgba(15, 23, 42, 0.92);
+      padding: 28px 44px;
+      border-radius: 12px;
+      text-align: center;
+      display: none;
+      border: 2px solid #f87171;
+    }
+    button {
+      margin-top: 14px;
+      padding: 10px 24px;
+      font-size: 17px;
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover { background: #0ea5e9; }
+    .controls-hint {
+      margin-top: 8px;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="hud">
+    <div>Score: <span id="score" class="cyan">0</span></div>
+    <div>Best: <span id="best" class="gold">0</span></div>
+    <div>Flips: <span id="flips" class="green">0</span></div>
+    <div>Distance: <span id="dist" class="cyan">0m</span></div>
+  </div>
+
+  <div id="banner">BACKFLIP! +250</div>
+  <canvas id="game" width="860" height="500"></canvas>
+  <div class="controls-hint">A/D or Left/Right: Throttle &amp; Flip in Air &bull; W/Up: Hop &bull; Land on your wheels!</div>
+
+  <div id="gameOver">
+    <h1 style="color: #f87171; margin-top: 0;">WIPEOUT!</h1>
+    <p id="finalStats" style="font-size: 17px;"></p>
+    <button onclick="resetGame()">Ride Again</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const banner = document.getElementById('banner');
+
+    let bestScore = Number(localStorage.getItem('ridgeRiderBest') || 0);
+    document.getElementById('best').textContent = bestScore;
+
+    let keys, bike, cameraX, score, flips, airRotation, gameRunning, bannerTimeout;
+
+    // Terrain height with rolling hills + big launch ramps
+    function getGroundY(x) {
+      if (x < 120) return 380;
+      const baseHill = 370 - Math.sin(x * 0.0045) * 55 - Math.cos(x * 0.002) * 35;
+
+      // Every 700px after x=350, build a ramp & landing zone
+      if (x > 350) {
+        const cycle = (x - 350) % 700;
+        if (cycle < 110) {
+          // Upward launch ramp
+          const t = cycle / 110;
+          return baseHill - Math.pow(t, 1.35) * 95;
+        } else if (cycle < 160) {
+          // Lip drop-off into jump gap
+          return baseHill - 95 + ((cycle - 110) / 50) * 115;
+        } else if (cycle < 340) {
+          // Landing slope
+          const t = (cycle - 160) / 180;
+          return baseHill + 20 - t * 45;
+        }
+      }
+      return baseHill;
+    }
+
+    function showBanner(text) {
+      banner.textContent = text;
+      banner.style.opacity = 1;
+      clearTimeout(bannerTimeout);
+      bannerTimeout = setTimeout(() => {
+        banner.style.opacity = 0;
+      }, 1100);
+    }
+
+    function resetGame() {
+      keys = {};
+      bike = {
+        x: 120,
+        y: getGroundY(120) - 22,
+        vx: 0,
+        vy: 0,
+        angle: 0,
+        angularVel: 0,
+        grounded: true,
+        hopCooldown: 0
+      };
+      cameraX = 0;
+      score = 0;
+      flips = 0;
+      airRotation = 0;
+      gameRunning = true;
+      document.getElementById('gameOver').style.display = 'none';
+      updateHUD();
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('keydown', e => {
+      const k = e.key.toLowerCase();
+      keys[k] = true;
+      if (k === 'r' && !gameRunning) resetGame();
+    });
+    window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+
+    function updateHUD() {
+      if (score > bestScore) {
+        bestScore = Math.floor(score);
+        localStorage.setItem('ridgeRiderBest', bestScore);
+      }
+      document.getElementById('score').textContent = Math.floor(score);
+      document.getElementById('best').textContent = bestScore;
+      document.getElementById('flips').textContent = flips;
+      document.getElementById('dist').textContent = Math.max(0, Math.floor((bike.x - 120) / 18)) + 'm';
+    }
+
+    function crash() {
+      gameRunning = false;
+      document.getElementById('finalStats').innerHTML =
+        `Score: <b>${Math.floor(score)}</b> &bull; Flips: <b>${flips}</b> &bull; Distance: <b>${Math.max(0, Math.floor((bike.x - 120) / 18))}m</b>`;
+      document.getElementById('gameOver').style.display = 'block';
+    }
+
+    function loop() {
+      if (!gameRunning) return;
+
+      const right = keys['d'] || keys['arrowright'];
+      const left = keys['a'] || keys['arrowleft'];
+      const hop = keys['w'] || keys['arrowup'];
+
+      if (bike.hopCooldown > 0) bike.hopCooldown--;
+
+      if (bike.grounded) {
+        if (right) bike.vx += 0.32;
+        if (left) bike.vx -= 0.25;
+        if (!right && !left) bike.vx *= 0.96;
+
+        bike.vx = Math.max(-4, Math.min(11.5, bike.vx));
+
+        // Bunny hop
+        if (hop && bike.hopCooldown === 0) {
+          bike.vy = -6.2;
+          bike.grounded = false;
+          bike.hopCooldown = 20;
+        }
+      } else {
+        // Mid-air tilt & flips
+        if (left) bike.angularVel -= 0.0085;
+        if (right) bike.angularVel += 0.0085;
+        if (!left && !right) bike.angularVel *= 0.94;
+        bike.angularVel = Math.max(-0.14, Math.min(0.14, bike.angularVel));
+      }
+
+      // Gravity & movement
+      bike.vy += 0.36;
+      bike.x += bike.vx;
+      bike.y += bike.vy;
+
+      const groundY = getGroundY(bike.x) - 20;
+      const slopeAngle = Math.atan2(getGroundY(bike.x + 8) - getGroundY(bike.x - 8), 16);
+
+      if (!bike.grounded) {
+        bike.angle += bike.angularVel;
+        airRotation += bike.angularVel;
+
+        // Check completed full flips in mid-air
+        const fullRot = Math.PI * 2;
+        if (Math.abs(airRotation) >= fullRot) {
+          const dirName = airRotation < 0 ? 'BACKFLIP!' : 'FRONTFLIP!';
+          flips++;
+          score += 250;
+          showBanner(`${dirName} +250`);
+          airRotation = airRotation > 0 ? airRotation - fullRot : airRotation + fullRot;
+        }
+      }
+
+      // Touching ground
+      if (bike.y >= groundY) {
+        if (!bike.grounded && bike.vy > 2.5) {
+          // Normalize angle difference to check clean landing
+          let diff = ((bike.angle - slopeAngle + Math.PI) % (Math.PI * 2)) - Math.PI;
+          if (diff < -Math.PI) diff += Math.PI * 2;
+
+          if (Math.abs(diff) > 1.05) {
+            bike.y = groundY;
+            drawScene();
+            crash();
+            return;
+          } else {
+            // Smooth landing boost
+            bike.vx = Math.min(12.5, bike.vx + 1.1);
+            score += 50;
+          }
+        }
+        bike.y = groundY;
+        bike.vy = 0;
+        bike.angle = slopeAngle;
+        bike.angularVel = 0;
+        airRotation = 0;
+        bike.grounded = true;
+      } else {
+        bike.grounded = false;
+      }
+
+      // Distance score
+      if (bike.x > 120) {
+        score = Math.max(score, (bike.x - 120) * 0.25 + flips * 250);
+      }
+
+      cameraX = bike.x - 220;
+      updateHUD();
+      drawScene();
+      requestAnimationFrame(loop);
+    }
+
+    function drawScene() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw terrain
+      ctx.beginPath();
+      ctx.moveTo(0, canvas.height);
+      for (let sx = 0; sx <= canvas.width + 10; sx += 10) {
+        const worldX = sx + cameraX;
+        ctx.lineTo(sx, getGroundY(worldX));
+      }
+      ctx.lineTo(canvas.width, canvas.height);
+      ctx.closePath();
+      ctx.fillStyle = '#3f6212';
+      ctx.fill();
+
+      // Top dirt grass strip
+      ctx.beginPath();
+      for (let sx = 0; sx <= canvas.width + 10; sx += 10) {
+        const worldX = sx + cameraX;
+        const gy = getGroundY(worldX);
+        if (sx === 0) ctx.moveTo(sx, gy);
+        else ctx.lineTo(sx, gy);
+      }
+      ctx.strokeStyle = '#84cc16';
+      ctx.lineWidth = 6;
+      ctx.stroke();
+
+      // Draw bike & rider
+      const screenX = bike.x - cameraX;
+      ctx.save();
+      ctx.translate(screenX, bike.y);
+      ctx.rotate(bike.angle);
+
+      // Wheels
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(-15, 10, 9, 0, Math.PI * 2);
+      ctx.arc(15, 10, 9, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Frame
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-15, 10);
+      ctx.lineTo(-2, 0);
+      ctx.lineTo(15, 10);
+      ctx.moveTo(-2, 0);
+      ctx.lineTo(8, -6);
+      ctx.stroke();
+
+      // Rider torso & helmet
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-4, -1);
+      ctx.lineTo(4, -14);
+      ctx.lineTo(12, -10);
+      ctx.stroke();
+
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(6, -19, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    resetGame();
+  </script>
+</body>
+</html>
