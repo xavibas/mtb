@@ -67,7 +67,7 @@
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#9ec5e8');
-    scene.fog = new THREE.Fog('#9ec5e8', 35, 190);
+    scene.fog = new THREE.Fog('#9ec5e8', 45, 195);
 
     const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 300);
 
@@ -77,8 +77,7 @@
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     document.body.appendChild(renderer.domElement);
 
-    // Lighting
-    const hemiLight = new THREE.HemisphereLight('#e0f2fe', '#3f6212', 1.0);
+    const hemiLight = new THREE.HemisphereLight('#e0f2fe', '#3f6212', 1.05);
     scene.add(hemiLight);
 
     const dirLight = new THREE.DirectionalLight('#fffbeb', 1.4);
@@ -95,25 +94,21 @@
     scene.add(dirLight);
     scene.add(dirLight.target);
 
-    // Trail & terrain height function (z increases going down the mountain)
     function getGroundY(x, z) {
       let y = -z * 0.16;
-      // Gentle rolling slope
       y += Math.sin(z * 0.045) * 2.2 + Math.cos(x * 0.08 + z * 0.02) * 0.8;
 
-      // Jump kickers along the trail every ~55 units
       if (z > 25) {
         const cycle = (z - 25) % 55;
         if (cycle < 9) {
           const t = cycle / 9;
-          y += Math.pow(t, 1.6) * 2.6; // Ramp lip rises upward relative to slope
+          y += Math.pow(t, 1.6) * 2.6;
         } else if (cycle < 15) {
           const t = (cycle - 9) / 6;
-          y -= Math.sin(t * Math.PI) * 1.4; // Landing drop
+          y -= Math.sin(t * Math.PI) * 1.4;
         }
       }
 
-      // Raised outer edge berms so you stay on the mountain corridor
       const edgeDist = Math.abs(x);
       if (edgeDist > 16) {
         y += Math.pow((edgeDist - 16) * 0.22, 1.5);
@@ -121,38 +116,20 @@
       return y;
     }
 
-    // Build chunked terrain mesh ahead of player
-    const chunkLength = 120;
-    const chunkWidth = 90;
-    const segX = 48;
-    const segZ = 72;
+    const chunkLength = 150;
+    const chunkWidth = 100;
+    const segX = 56;
+    const segZ = 90;
 
     const terrainGeo = new THREE.PlaneGeometry(chunkWidth, chunkLength, segX, segZ);
     terrainGeo.rotateX(-Math.PI / 2);
     const posAttr = terrainGeo.attributes.position;
     const colors = new Float32Array(posAttr.count * 3);
-
-    function updateTerrainGeometry(centerZ) {
-      for (let i = 0; i < posAttr.count; i++) {
-        const lx = posAttr.getX(i);
-        const lz = posAttr.getZ(i);
-        const wz = centerZ + lz;
-        const wy = getGroundY(lx, wz);
-        posAttr.setY(i, wy);
-
-        // Dirt trail in center vs alpine grass/forest floor on sides
-        const onTrail = Math.abs(lx) < 4.5;
-        const c = new THREE.Color(onTrail ? '#6b4c35' : '#3b5e2b');
-        colors[i * 3] = c.r;
-        colors[i * 3 + 1] = c.g;
-        colors[i * 3 + 2] = c.b;
-      }
-      terrainGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-      terrainGeo.computeVertexNormals();
-    }
+    terrainGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
     const terrainMat = new THREE.MeshStandardMaterial({
       vertexColors: true,
+      side: THREE.DoubleSide,
       roughness: 0.9,
       metalness: 0.05
     });
@@ -160,7 +137,25 @@
     terrainMesh.receiveShadow = true;
     scene.add(terrainMesh);
 
-    // Pine trees lining the trail
+    function updateTerrainGeometry(centerZ) {
+      terrainMesh.position.set(0, 0, centerZ);
+      const colAttr = terrainGeo.attributes.color;
+      for (let i = 0; i < posAttr.count; i++) {
+        const lx = posAttr.getX(i);
+        const lz = posAttr.getZ(i);
+        const wz = centerZ + lz;
+        const wy = getGroundY(lx, wz);
+        posAttr.setY(i, wy);
+
+        const onTrail = Math.abs(lx) < 4.5;
+        const c = new THREE.Color(onTrail ? '#6b4c35' : '#3b5e2b');
+        colAttr.setXYZ(i, c.r, c.g, c.b);
+      }
+      posAttr.needsUpdate = true;
+      colAttr.needsUpdate = true;
+      terrainGeo.computeVertexNormals();
+    }
+
     const trees = [];
     const trunkGeo = new THREE.CylinderGeometry(0.18, 0.28, 3.2, 6);
     const trunkMat = new THREE.MeshStandardMaterial({ color: '#4a2e1b', roughness: 0.9 });
@@ -193,7 +188,6 @@
       trees.push({ mesh: tree, x: tx, z: tz, side });
     }
 
-    // MTB + Rider assembly with suspension parts
     const bikeGroup = new THREE.Group();
     scene.add(bikeGroup);
 
@@ -201,7 +195,6 @@
     chassisPivot.position.y = 0.72;
     bikeGroup.add(chassisPivot);
 
-    // Wheels
     const wheelGeo = new THREE.TorusGeometry(0.36, 0.09, 10, 20);
     wheelGeo.rotateY(Math.PI / 2);
     const tireMat = new THREE.MeshStandardMaterial({ color: '#111827', roughness: 0.85 });
@@ -216,7 +209,6 @@
     frontWheel.castShadow = true;
     bikeGroup.add(frontWheel);
 
-    // Frame & Suspension
     const frameMat = new THREE.MeshStandardMaterial({ color: '#ef4444', roughness: 0.35, metalness: 0.4 });
     const forkMat = new THREE.MeshStandardMaterial({ color: '#f59e0b', roughness: 0.25, metalness: 0.7 });
 
@@ -237,13 +229,11 @@
     rearShock.rotation.x = 0.75;
     chassisPivot.add(rearShock);
 
-    // Handlebars
     const barMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.68, 8), tireMat);
     barMesh.rotation.z = Math.PI / 2;
     barMesh.position.set(0, 0.28, 0.42);
     chassisPivot.add(barMesh);
 
-    // Rider
     const riderGroup = new THREE.Group();
     riderGroup.position.set(0, 0.22, -0.05);
     chassisPivot.add(riderGroup);
@@ -261,19 +251,18 @@
     helmet.castShadow = true;
     riderGroup.add(helmet);
 
-    // State
     const keys = {};
-    let state, score, lastTerrainZ;
+    let state, score, lastTerrainZ, camInitialized;
 
     function resetState() {
-      const startZ = 4;
+      const startZ = 6;
       const startY = getGroundY(0, startZ);
       state = {
         x: 0,
         y: startY,
         z: startZ,
         vx: 0,
-        vz: 2,
+        vz: 3,
         vy: 0,
         yaw: 0,
         pitch: 0,
@@ -283,13 +272,18 @@
         hopCD: 0
       };
       score = 0;
-      lastTerrainZ = startZ + 30;
+      lastTerrainZ = startZ + 45;
       updateTerrainGeometry(lastTerrainZ);
 
       for (const t of trees) {
-        t.z = startZ + Math.random() * 130 - 15;
+        t.z = startZ + Math.random() * 130 - 12;
         t.mesh.position.set(t.x, getGroundY(t.x, t.z), t.z);
       }
+
+      bikeGroup.position.set(state.x, state.y, state.z);
+      camera.position.set(state.x, state.y + 3.4, state.z - 6.8);
+      camera.lookAt(state.x, state.y + 1.4, state.z + 12);
+      camInitialized = true;
     }
 
     window.addEventListener('keydown', (e) => {
@@ -329,10 +323,9 @@
       const terrainPitch = Math.atan(slopeZ);
 
       const wasGrounded = state.grounded;
-      state.grounded = state.y <= groundY + 0.06 && state.vy <= 0.4;
+      state.grounded = state.y <= groundY + 0.08 && state.vy <= 0.5;
 
       if (state.grounded) {
-        // Downhill pull + pedaling/braking
         state.vz += (-slopeZ * 14 + (forward ? 14 : 0) - (backward ? 18 : 0)) * dt;
         state.vz = THREE.MathUtils.clamp(state.vz, 0, 28);
 
@@ -344,13 +337,11 @@
         state.vx = Math.sin(state.yaw) * state.vz;
         state.vy = state.vx * slopeX + state.vz * slopeZ;
 
-        // Landing suspension compression & points
         if (!wasGrounded && state.vy < -2.2) {
           state.suspension = Math.min(0.24, Math.abs(state.vy) * 0.025);
           score += 50;
         }
 
-        // Hop / pump
         if (hop && state.hopCD <= 0) {
           state.vy = 6.2;
           state.grounded = false;
@@ -362,7 +353,6 @@
         state.roll += (-steerInput * 0.28 * Math.min(1, state.vz / 10) - state.roll) * 12 * dt;
         document.getElementById('air').textContent = 'GROUND';
       } else {
-        // Airborne gravity & pitch control
         state.vy -= 15.5 * dt;
         const airPitchInput = (forward ? 1 : 0) - (backward ? 1 : 0);
         state.pitch += airPitchInput * 1.9 * dt;
@@ -376,15 +366,14 @@
       state.y += state.vy * dt;
       state.z += state.vz * dt;
 
-      if (state.y < groundY) {
-        state.y = groundY;
+      const currentGroundY = getGroundY(state.x, state.z);
+      if (state.y < currentGroundY) {
+        state.y = currentGroundY;
         if (state.vy < 0) state.vy = 0;
       }
 
-      // Recover suspension travel
       state.suspension *= Math.pow(0.08, dt);
 
-      // Update bike & suspension visuals
       bikeGroup.position.set(state.x, state.y, state.z);
       bikeGroup.rotation.set(0, state.yaw, 0);
       chassisPivot.rotation.set(state.pitch, 0, state.roll);
@@ -396,32 +385,33 @@
       rearWheel.rotation.x += wheelRot;
       frontWheel.rotation.x += wheelRot;
 
-      // Stream terrain & recycle trees ahead
-      if (state.z > lastTerrainZ - 20) {
-        lastTerrainZ = state.z + 35;
-        terrainMesh.position.z = lastTerrainZ;
+      if (state.z > lastTerrainZ - 25) {
+        lastTerrainZ = state.z + 45;
         updateTerrainGeometry(lastTerrainZ);
       }
 
       for (const t of trees) {
         if (t.z < state.z - 18) {
-          t.z = state.z + 90 + Math.random() * 55;
+          t.z = state.z + 95 + Math.random() * 55;
           t.mesh.position.set(t.x, getGroundY(t.x, t.z), t.z);
         }
       }
 
-      // Move shadow light with rider
       dirLight.position.set(state.x + 25, state.y + 45, state.z + 20);
       dirLight.target.position.set(state.x, state.y, state.z + 10);
       dirLight.target.updateMatrixWorld();
 
-      // Behind-the-rider chase camera (similar framing to the reference shot)
       const desiredCamPos = new THREE.Vector3(
         state.x * 0.75,
         state.y + 3.4,
         state.z - 6.8
       );
-      camera.position.lerp(desiredCamPos, 1 - Math.pow(0.002, dt));
+      if (camInitialized) {
+        camera.position.lerp(desiredCamPos, 1 - Math.pow(0.002, dt));
+      } else {
+        camera.position.copy(desiredCamPos);
+        camInitialized = true;
+      }
 
       const lookTarget = new THREE.Vector3(
         state.x * 0.85,
@@ -430,7 +420,6 @@
       );
       camera.lookAt(lookTarget);
 
-      // HUD
       score += state.vz * dt * 2;
       document.getElementById('speed').textContent = `${Math.round(state.vz * 3.6)} km/h`;
       document.getElementById('score').textContent = Math.floor(score);
