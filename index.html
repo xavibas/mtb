@@ -105,11 +105,11 @@
   <div id="flipCallout">BACKFLIP!</div>
 
   <div id="trickButtons">
-    <button id="btnBackflip" class="flip-btn" type="button">BACKFLIP (Q / A)</button>
-    <button id="btnFrontflip" class="flip-btn" type="button">FRONTFLIP (E / D)</button>
+    <button id="btnBackflip" class="flip-btn" type="button">BACKFLIP (Q)</button>
+    <button id="btnFrontflip" class="flip-btn" type="button">FRONTFLIP (E)</button>
   </div>
 
-  <div id="help">W/Up: Pedal &bull; S/Down: Brake &bull; A/D or Left/Right: Steer &amp; Flip &bull; Space: Hop &bull; R: Reset</div>
+  <div id="help">A/D or Left/Right: Drive &amp; Steer &bull; W/S: Boost/Brake &bull; Space: Hop &bull; Q/E: Backflip/Frontflip &bull; R: Reset</div>
 
   <script type="importmap">
     {
@@ -150,19 +150,18 @@
     scene.add(dirLight);
     scene.add(dirLight.target);
 
-    // Smooth downhill trail + kickers
     function getGroundY(x, z) {
       let y = -z * 0.14;
       y += Math.sin(z * 0.035) * 1.4;
 
-      if (z > 22) {
-        const cycle = (z - 22) % 58;
+      if (z > 20) {
+        const cycle = (z - 20) % 52;
         if (cycle < 9) {
           const t = cycle / 9;
-          y += Math.pow(t, 1.6) * 2.8;
-        } else if (cycle < 16) {
-          const t = (cycle - 9) / 7;
-          y -= Math.sin(t * Math.PI) * 1.3;
+          y += Math.pow(t, 1.65) * 3.1;
+        } else if (cycle < 17) {
+          const t = (cycle - 9) / 8;
+          y -= Math.sin(t * Math.PI) * 1.5;
         }
       }
 
@@ -173,7 +172,6 @@
       return y;
     }
 
-    // Large continuous terrain strip so ground never disappears
     const chunkLength = 240;
     const chunkWidth = 120;
     const segX = 60;
@@ -214,7 +212,6 @@
       terrainGeo.computeVertexNormals();
     }
 
-    // Pine trees
     const trees = [];
     const trunkGeo = new THREE.CylinderGeometry(0.18, 0.28, 3.2, 6);
     const trunkMat = new THREE.MeshStandardMaterial({ color: '#4a2e1b', roughness: 0.9 });
@@ -251,7 +248,6 @@
     const bikeGroup = new THREE.Group();
     scene.add(bikeGroup);
 
-    // Flip pivot only rotates around X (backflip / frontflip)
     const flipPivot = new THREE.Group();
     bikeGroup.add(flipPivot);
 
@@ -298,6 +294,7 @@
     barMesh.position.set(0, 0.28, 0.42);
     chassisPivot.add(barMesh);
 
+    // Rider with MTB helmet, visor, and goggles
     const riderGroup = new THREE.Group();
     riderGroup.position.set(0, 0.22, -0.05);
     chassisPivot.add(riderGroup);
@@ -309,11 +306,27 @@
     torso.castShadow = true;
     riderGroup.add(torso);
 
-    const helmetMat = new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.25 });
-    const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 14), helmetMat);
-    helmet.position.set(0, 0.54, 0.22);
-    helmet.castShadow = true;
-    riderGroup.add(helmet);
+    const headGroup = new THREE.Group();
+    headGroup.position.set(0, 0.54, 0.22);
+    riderGroup.add(headGroup);
+
+    const helmetShellMat = new THREE.MeshStandardMaterial({ color: '#f97316', roughness: 0.3, metalness: 0.2 });
+    const helmetShell = new THREE.Mesh(new THREE.SphereGeometry(0.195, 16, 16), helmetShellMat);
+    helmetShell.scale.set(1, 0.95, 1.08);
+    helmetShell.castShadow = true;
+    headGroup.add(helmetShell);
+
+    const goggleMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.15, metalness: 0.6 });
+    const goggles = new THREE.Mesh(new THREE.BoxGeometry(0.33, 0.085, 0.1), goggleMat);
+    goggles.position.set(0, 0.01, 0.15);
+    headGroup.add(goggles);
+
+    const visorMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.5 });
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.03, 0.16), visorMat);
+    visor.position.set(0, 0.085, 0.18);
+    visor.rotation.x = 0.28;
+    visor.castShadow = true;
+    headGroup.add(visor);
 
     // UI & Input
     const keys = {};
@@ -362,13 +375,13 @@
         y: startY,
         z: startZ,
         vx: 0,
-        vz: 4,
+        vz: 8,
         vy: 0,
         yaw: 0,
         flipAngle: 0,
         flipAccum: 0,
         grounded: true,
-        groundGrace: 0,
+        airTimer: 0,
         suspension: 0,
         hopCD: 0
       };
@@ -416,14 +429,15 @@
       requestAnimationFrame(animate);
       const dt = Math.min(0.05, clock.getDelta());
 
-      const pedal = keys['w'] || keys['arrowup'];
-      const brake = keys['s'] || keys['arrowdown'];
+      // A/D or Left/Right drive & steer; W/S boost/brake
       const steerLeft = keys['a'] || keys['arrowleft'];
       const steerRight = keys['d'] || keys['arrowright'];
+      const boost = keys['w'] || keys['arrowup'];
+      const brake = keys['s'] || keys['arrowdown'];
       const hop = keys[' '];
 
       if (state.hopCD > 0) state.hopCD -= dt;
-      if (state.groundGrace > 0) state.groundGrace -= dt;
+      if (state.airTimer > 0) state.airTimer -= dt;
 
       const groundY = getGroundY(state.x, state.z);
       const slopeZ = (getGroundY(state.x, state.z + 1.5) - getGroundY(state.x, state.z - 1.5)) / 3;
@@ -433,50 +447,56 @@
       const heightAboveGround = state.y - groundY;
       const wasGrounded = state.grounded;
 
-      // Stable ground lock so rolling slopes never flicker AIR/GROUND
-      if (heightAboveGround <= 0.16 && state.vy <= 1.2 && state.groundGrace <= 0) {
-        state.grounded = true;
-      } else if (heightAboveGround > 0.24 || state.groundGrace > 0) {
+      // Launch off jump lips when moving fast uphill/over crest
+      if (state.grounded && state.airTimer <= 0 && slopeZ > 0.22 && state.vz > 10) {
+        state.vy = state.vz * slopeZ * 0.85;
         state.grounded = false;
+        state.airTimer = 0.28;
+      }
+
+      if (state.airTimer <= 0) {
+        if (heightAboveGround <= 0.14 && state.vy <= 0.8) {
+          state.grounded = true;
+        } else if (heightAboveGround > 0.2) {
+          state.grounded = false;
+        }
       }
 
       if (state.grounded) {
-        state.vz += (-slopeZ * 12 + (pedal ? 12 : 0) - (brake ? 16 : 0)) * dt;
-        state.vz = THREE.MathUtils.clamp(state.vz, 0, 26);
+        // Constant forward drive + A/D steering & carving
+        const baseDrive = 9.5;
+        state.vz += ((-slopeZ * 12 + (boost ? 12 : 0) - (brake ? 14 : 0) + (baseDrive - state.vz) * 1.4)) * dt;
+        state.vz = THREE.MathUtils.clamp(state.vz, 2, 26);
 
         const steerInput = (steerLeft ? -1 : 0) + (steerRight ? 1 : 0);
-        const turnRate = state.vz > 0.5 ? 2.0 : 0;
-        state.yaw += -steerInput * turnRate * dt;
-        state.yaw = THREE.MathUtils.clamp(state.yaw, -0.7, 0.7);
+        state.yaw += -steerInput * 2.1 * dt;
+        state.yaw = THREE.MathUtils.clamp(state.yaw, -0.75, 0.75);
 
         state.vx = Math.sin(state.yaw) * state.vz;
         state.vy = state.vx * slopeX + state.vz * slopeZ;
 
-        if (!wasGrounded && state.vy < -2.5) {
+        if (!wasGrounded && state.vy < -2.2) {
           state.suspension = Math.min(0.22, Math.abs(state.vy) * 0.022);
           score += 50;
         }
 
         if (hop && state.hopCD <= 0) {
-          state.vy = 6.8;
+          state.vy = 8.2;
           state.grounded = false;
-          state.groundGrace = 0.14;
+          state.airTimer = 0.3;
           state.suspension = 0.14;
-          state.hopCD = 0.45;
+          state.hopCD = 0.42;
         }
 
-        // Smoothly level flipAngle back to terrain pitch on ground
         state.flipAngle += (terrainPitch - state.flipAngle) * 18 * dt;
         state.flipAccum = 0;
         document.getElementById('air').textContent = 'GROUND';
       } else {
-        // Airborne: ONLY backflips and frontflips
-        state.vy -= 14.5 * dt;
+        // Airborne: gravity + Q (backflip) and E (frontflip)
+        state.vy -= 12.5 * dt;
 
-        const wantBackflip = holdBackflip || steerLeft;
-        const wantFrontflip = holdFrontflip || steerRight;
-        const flipDir = (wantBackflip ? -1 : 0) + (wantFrontflip ? 1 : 0);
-        const flipSpeed = 4.6;
+        const flipDir = (holdBackflip ? -1 : 0) + (holdFrontflip ? 1 : 0);
+        const flipSpeed = 6.2;
         const deltaFlip = flipDir * flipSpeed * dt;
 
         state.flipAngle += deltaFlip;
@@ -499,7 +519,7 @@
       state.z += state.vz * dt;
 
       const currentGroundY = getGroundY(state.x, state.z);
-      if (state.grounded || state.y < currentGroundY) {
+      if (state.grounded || (state.airTimer <= 0 && state.y < currentGroundY)) {
         state.y = currentGroundY;
         if (state.vy < 0) state.vy = 0;
       }
@@ -518,7 +538,6 @@
       rearWheel.rotation.x += wheelRot;
       frontWheel.rotation.x += wheelRot;
 
-      // Stream terrain smoothly ahead
       if (state.z > lastTerrainZ - 50) {
         lastTerrainZ = state.z + 80;
         updateTerrainGeometry(lastTerrainZ);
