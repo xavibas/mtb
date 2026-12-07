@@ -200,9 +200,9 @@
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#9ec5e8');
-    scene.fog = new THREE.Fog('#9ec5e8', 55, 220);
+    scene.fog = new THREE.Fog('#9ec5e8', 70, 240);
 
-    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 350);
+    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 380);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -235,59 +235,61 @@
       'SKY BOOTER'
     ];
 
-    // Map 1: Gentle flat-top tabletops for safe practice
-    // Map 2: Four distinct jump styles (Sharkfin Lip, Twin Spine Rollers, Canyon Drop Ledge, Sky Booter)
+    function smooth01(t) {
+      const c = THREE.MathUtils.clamp(t, 0, 1);
+      return c * c * (3 - 2 * c);
+    }
+
     function getGroundY(x, z) {
-      let y = -z * (currentMap === 'tutorial' ? 0.1 : 0.15);
+      let y = -z * (currentMap === 'tutorial' ? 0.1 : 0.14);
 
       if (currentMap === 'tutorial') {
-        // Long, forgiving flat-top tabletops every 70 units
         if (z > 30) {
           const local = (z - 30) % 70;
           if (local < 8) {
-            y += (local / 8) * 1.5; // gentle ramp up
+            y += smooth01(local / 8) * 1.5;
           } else if (local < 18) {
-            y += 1.5; // flat table deck
+            y += 1.5;
           } else if (local < 26) {
-            y += 1.5 - ((local - 18) / 8) * 1.5; // smooth down-ramp
+            y += (1 - smooth01((local - 18) / 8)) * 1.5;
           }
         }
       } else {
-        // Map 2: Variety of jumps every 68 units
-        if (z > 20) {
-          const sectionIndex = Math.floor((z - 20) / 68);
+        // Map 2: Smooth, distinct jump shapes every 74 units
+        if (z > 24) {
+          const sectionIndex = Math.floor((z - 24) / 74);
           const type = sectionIndex % 4;
-          const local = (z - 20) % 68;
+          const local = (z - 24) % 74;
 
           if (type === 0) {
-            // 1. Sharkfin Lip: sharp curved upward kick + steep landing
-            if (local < 8) {
-              y += Math.pow(local / 8, 2.2) * 3.4;
-            } else if (local < 17) {
-              y += 3.4 - ((local - 8) / 9) * 5.2;
+            // 1. Sharkfin Lip: progressive upward kick + smooth landing transition
+            if (local < 10) {
+              y += Math.pow(local / 10, 1.85) * 3.1;
+            } else if (local < 22) {
+              y += 3.1 * (1 - smooth01((local - 10) / 12));
             }
           } else if (type === 1) {
-            // 2. Twin Spine Rollers: two rounded humps close together
-            if (local < 10) {
-              y += Math.sin((local / 10) * Math.PI) * 2.2;
-            } else if (local >= 13 && local < 25) {
-              y += Math.sin(((local - 13) / 12) * Math.PI) * 3.1;
+            // 2. Twin Spine Rollers: two smooth rollers with a clean valley between
+            if (local < 11) {
+              y += Math.sin((local / 11) * Math.PI) * 2.1;
+            } else if (local >= 15 && local < 28) {
+              y += Math.sin(((local - 15) / 13) * Math.PI) * 2.9;
             }
           } else if (type === 2) {
-            // 3. Canyon Drop Ledge: wide raised launch deck then sudden vertical drop
-            if (local < 6) {
-              y += (local / 6) * 2.0;
+            // 3. Canyon Drop Ledge: smooth rise to deck, then smooth drop-off
+            if (local < 7) {
+              y += smooth01(local / 7) * 1.8;
             } else if (local < 16) {
-              y += 2.0;
-            } else if (local < 24) {
-              y += 2.0 - Math.pow((local - 16) / 8, 1.3) * 5.6;
+              y += 1.8;
+            } else if (local < 26) {
+              y += 1.8 - smooth01((local - 16) / 10) * 3.2;
             }
           } else if (type === 3) {
-            // 4. Sky Booter: big tall kicker for high air & flips
-            if (local < 12) {
-              y += Math.pow(local / 12, 1.65) * 5.4;
-            } else if (local < 24) {
-              y += 5.4 - ((local - 12) / 12) * 7.6;
+            // 4. Sky Booter: tall smooth launch ramp + clean landing slope
+            if (local < 13) {
+              y += Math.pow(local / 13, 1.6) * 4.5;
+            } else if (local < 27) {
+              y += 4.5 * (1 - smooth01((local - 13) / 14));
             }
           }
         }
@@ -300,11 +302,11 @@
       return y;
     }
 
-    // Terrain mesh
-    const chunkLength = 240;
+    // Long terrain strip streamed smoothly ahead of the player
+    const chunkLength = 320;
     const chunkWidth = 120;
     const segX = 60;
-    const segZ = 160;
+    const segZ = 180;
 
     const terrainGeo = new THREE.PlaneGeometry(chunkWidth, chunkLength, segX, segZ);
     terrainGeo.rotateX(-Math.PI / 2);
@@ -343,7 +345,7 @@
       terrainGeo.computeVertexNormals();
     }
 
-    // Visual feature gates/markers on Map 2 so each jump style stands out
+    // Feature gates on Map 2
     const jumpMarkers = [];
     const postGeo = new THREE.CylinderGeometry(0.12, 0.12, 3.2, 8);
     const bannerGeo = new THREE.BoxGeometry(8.6, 0.45, 0.18);
@@ -378,8 +380,8 @@
       for (const m of jumpMarkers) {
         m.group.visible = show;
         if (!show) continue;
-        const baseIdx = Math.max(0, Math.floor((playerZ - 10) / 68)) + m.index;
-        const mz = 20 + baseIdx * 68;
+        const baseIdx = Math.max(0, Math.floor((playerZ - 10) / 74)) + m.index;
+        const mz = 24 + baseIdx * 74;
         m.group.position.set(0, getGroundY(0, mz), mz);
       }
     }
@@ -390,7 +392,7 @@
     const trunkMat = new THREE.MeshStandardMaterial({ color: '#4a2e1b', roughness: 0.9 });
     const foliageMat = new THREE.MeshStandardMaterial({ color: '#1d4728', roughness: 0.85 });
 
-    for (let i = 0; i < 100; i++) {
+    for (let i = 0; i < 110; i++) {
       const tree = new THREE.Group();
       const trunk = new THREE.Mesh(trunkGeo, trunkMat);
       trunk.position.y = 1.6;
@@ -409,7 +411,7 @@
 
       const side = i % 2 === 0 ? -1 : 1;
       const tx = side * (7.5 + Math.random() * 28);
-      const tz = Math.random() * 170 - 15;
+      const tz = Math.random() * 210 - 15;
       tree.position.set(tx, getGroundY(tx, tz), tz);
       const s = 0.8 + Math.random() * 0.7;
       tree.scale.setScalar(s);
@@ -657,12 +659,12 @@
       };
       score = 0;
       flipsCount = 0;
-      lastTerrainZ = startZ + 80;
+      lastTerrainZ = startZ + 110;
       updateTerrainGeometry(lastTerrainZ);
       syncJumpMarkers(startZ);
 
       for (const t of trees) {
-        t.z = startZ + Math.random() * 170 - 15;
+        t.z = startZ + Math.random() * 200 - 15;
         t.mesh.position.set(t.x, getGroundY(t.x, t.z), t.z);
       }
 
@@ -739,26 +741,25 @@
       const heightAboveGround = state.y - groundY;
       const wasGrounded = state.grounded;
 
-      // Launch off jump lips (stronger launch in Map 2 Freeride Park)
-      const launchThreshold = currentMap === 'park' ? 0.16 : 0.28;
-      if (state.grounded && state.airTimer <= 0 && slopeZ > launchThreshold && state.vz > 9) {
-        state.vy = state.vz * slopeZ * (currentMap === 'park' ? 1.05 : 0.8);
+      // Launch only on upward jump faces in Map 2
+      if (currentMap === 'park' && state.grounded && state.airTimer <= 0 && slopeZ > 0.18 && state.vz > 9.5) {
+        state.vy = state.vz * slopeZ * 0.95;
         state.grounded = false;
         state.airTimer = 0.28;
       }
 
       if (state.airTimer <= 0) {
-        if (heightAboveGround <= 0.14 && state.vy <= 0.8) {
+        if (heightAboveGround <= 0.16 && state.vy <= 0.9) {
           state.grounded = true;
-        } else if (heightAboveGround > 0.2) {
+        } else if (heightAboveGround > 0.22) {
           state.grounded = false;
         }
       }
 
       if (state.grounded) {
-        const baseDrive = currentMap === 'tutorial' ? 9.0 : 11.0;
-        state.vz += ((-slopeZ * 12 + (boost ? 13 : 0) - (brake ? 14 : 0) + (baseDrive - state.vz) * 1.4)) * dt;
-        state.vz = THREE.MathUtils.clamp(state.vz, 2, 28);
+        const baseDrive = currentMap === 'tutorial' ? 9.0 : 10.5;
+        state.vz += ((-slopeZ * 11 + (boost ? 12 : 0) - (brake ? 14 : 0) + (baseDrive - state.vz) * 1.4)) * dt;
+        state.vz = THREE.MathUtils.clamp(state.vz, 2, 26);
 
         const steerInput = (steerLeft ? -1 : 0) + (steerRight ? 1 : 0);
         state.yaw += -steerInput * 2.1 * dt;
@@ -842,20 +843,21 @@
       frontWheel.rotation.x += wheelRot;
 
       if (currentMap === 'park' && state.z > 10) {
-        const upcomingSection = Math.floor((state.z + 15 - 20) / 68);
+        const upcomingSection = Math.floor((state.z + 15 - 24) / 74);
         const label = JUMP_NAMES[((upcomingSection % 4) + 4) % 4];
         jumpTypeTag.textContent = `FEATURE: ${label}`;
       }
 
-      if (state.z > lastTerrainZ - 50) {
-        lastTerrainZ = state.z + 80;
+      // Stream terrain every 90 units so the front edge is always well past fog/view
+      if (state.z > lastTerrainZ - 90) {
+        lastTerrainZ += 90;
         updateTerrainGeometry(lastTerrainZ);
         syncJumpMarkers(state.z);
       }
 
       for (const t of trees) {
-        if (t.z < state.z - 20) {
-          t.z = state.z + 120 + Math.random() * 70;
+        if (t.z < state.z - 25) {
+          t.z = state.z + 150 + Math.random() * 80;
           t.mesh.position.set(t.x, getGroundY(t.x, t.z), t.z);
         }
       }
@@ -889,4 +891,4 @@
     animate();
   </script>
 </body>
-</html>
+</html
