@@ -29,8 +29,8 @@
       border: 1px solid rgba(56, 189, 248, 0.35);
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
       border-radius: 20px;
-      padding: 34px 38px;
-      width: min(460px, 92vw);
+      padding: 32px 36px;
+      width: min(470px, 92vw);
       text-align: center;
     }
     .menu-tag {
@@ -51,10 +51,55 @@
       letter-spacing: 0.5px;
     }
     .menu-sub {
-      margin: 0 0 24px;
+      margin: 0 0 18px;
       font-size: 13px;
       color: #94a3b8;
     }
+
+    /* Difficulty Selector */
+    .diff-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #94a3b8;
+      margin-bottom: 8px;
+    }
+    .diff-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .diff-btn {
+      padding: 9px 8px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      background: rgba(30, 41, 59, 0.75);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+    .diff-btn:hover {
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+    .diff-btn.active[data-diff="easy"] {
+      border-color: #4ade80;
+      background: rgba(34, 197, 94, 0.2);
+      color: #4ade80;
+    }
+    .diff-btn.active[data-diff="medium"] {
+      border-color: #38bdf8;
+      background: rgba(2, 132, 199, 0.24);
+      color: #38bdf8;
+    }
+    .diff-btn.active[data-diff="hard"] {
+      border-color: #f87171;
+      background: rgba(239, 68, 68, 0.22);
+      color: #f87171;
+    }
+
     .mode-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -106,10 +151,10 @@
       transform: translateX(-50%);
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 13px;
       background: rgba(15, 23, 42, 0.86);
       backdrop-filter: blur(8px);
-      padding: 10px 18px;
+      padding: 10px 16px;
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.14);
       font-size: 13px;
@@ -121,6 +166,7 @@
     .gold { color: #fbbf24; }
     .green { color: #4ade80; }
     .purple { color: #c084fc; }
+    .red { color: #f87171; }
 
     .hud-btn {
       padding: 5px 10px;
@@ -497,7 +543,15 @@
     <div class="menu-card">
       <div class="menu-tag">DOWNHILL MOUNTAIN BIKE</div>
       <h1>3D MTB FLOW</h1>
-      <p class="menu-sub">Choose how you want to ride.</p>
+      <p class="menu-sub">Select difficulty &amp; game mode.</p>
+
+      <div class="diff-label">DIFFICULTY</div>
+      <div class="diff-grid">
+        <button class="diff-btn" data-diff="easy" type="button">EASY</button>
+        <button class="diff-btn active" data-diff="medium" type="button">MEDIUM</button>
+        <button class="diff-btn" data-diff="hard" type="button">HARD</button>
+      </div>
+
       <div class="mode-grid">
         <button id="btnModeFreeplay" class="mode-btn free" type="button">
           <span class="mode-title">FREEPLAY</span>
@@ -515,6 +569,7 @@
   <!-- Top HUD -->
   <div id="hud">
     <div>MODE <span id="mapName" class="purple">FREEPLAY</span></div>
+    <div>LVL <span id="diffHud" class="cyan">MEDIUM</span></div>
     <div id="posWrap" style="display:none;">POS <span id="racePos" class="gold">1/4</span></div>
     <div>SPEED <span id="speed" class="cyan">0 km/h</span></div>
     <div>SCORE <span id="score" class="gold">0</span></div>
@@ -624,15 +679,81 @@
   <script type="module">
     import * as THREE from 'three';
 
-    // --- Tunable Physics Settings (Editable via Admin Panel) ---
-    const DEFAULTS = {
-      hopPower: 9.0,
-      rampBoost: 1.15,
-      flipSpeed: 6.8,
-      maxSpeed: 26,
-      gravity: 11.2
+    // --- Difficulty Presets ---
+    const DIFFICULTIES = {
+      easy: {
+        label: 'EASY',
+        colorClass: 'green',
+        slopeRate: 0.11,
+        jumpScale: 0.72,
+        hopPower: 9.8,
+        rampBoost: 1.05,
+        flipSpeed: 7.4,
+        maxSpeed: 22,
+        gravity: 9.8,
+        botSpeedMult: 0.78
+      },
+      medium: {
+        label: 'MEDIUM',
+        colorClass: 'cyan',
+        slopeRate: 0.14,
+        jumpScale: 1.0,
+        hopPower: 9.0,
+        rampBoost: 1.15,
+        flipSpeed: 6.8,
+        maxSpeed: 26,
+        gravity: 11.2,
+        botSpeedMult: 1.0
+      },
+      hard: {
+        label: 'HARD',
+        colorClass: 'red',
+        slopeRate: 0.17,
+        jumpScale: 1.32,
+        hopPower: 9.2,
+        rampBoost: 1.3,
+        flipSpeed: 6.4,
+        maxSpeed: 32,
+        gravity: 12.6,
+        botSpeedMult: 1.24
+      }
     };
-    const tuning = { ...DEFAULTS };
+
+    let currentDiff = 'medium';
+
+    const tuning = {
+      hopPower: DIFFICULTIES.medium.hopPower,
+      rampBoost: DIFFICULTIES.medium.rampBoost,
+      flipSpeed: DIFFICULTIES.medium.flipSpeed,
+      maxSpeed: DIFFICULTIES.medium.maxSpeed,
+      gravity: DIFFICULTIES.medium.gravity
+    };
+
+    const diffHud = document.getElementById('diffHud');
+    const diffButtons = document.querySelectorAll('.diff-btn');
+
+    function selectDifficulty(diffKey) {
+      currentDiff = diffKey;
+      const preset = DIFFICULTIES[diffKey];
+
+      diffButtons.forEach((b) => {
+        b.classList.toggle('active', b.dataset.diff === diffKey);
+      });
+
+      diffHud.textContent = preset.label;
+      diffHud.className = preset.colorClass;
+
+      tuning.hopPower = preset.hopPower;
+      tuning.rampBoost = preset.rampBoost;
+      tuning.flipSpeed = preset.flipSpeed;
+      tuning.maxSpeed = preset.maxSpeed;
+      tuning.gravity = preset.gravity;
+      syncAdminSliders();
+    }
+
+    diffButtons.forEach((btn) => {
+      btn.addEventListener('click', () => selectDifficulty(btn.dataset.diff));
+    });
 
     // --- Admin Code & Panel Logic ---
     const ADMIN_CODE = '2405';
@@ -739,8 +860,7 @@
     });
 
     document.getElementById('btnAdminReset').addEventListener('click', () => {
-      Object.assign(tuning, DEFAULTS);
-      syncAdminSliders();
+      selectDifficulty(currentDiff);
     });
 
     // --- Three.js Scene Setup ---
@@ -773,8 +893,6 @@
     scene.add(dirLight.target);
 
     // --- Mode & Map State ---
-    // gameMode: 'freeplay' or 'grandprix'
-    // currentMap: 'tutorial' or 'park'
     let gameMode = 'freeplay';
     let currentMap = 'tutorial';
     const FINISH_Z = 920;
@@ -784,7 +902,8 @@
     const PARK_JUMPS = ['FLOW KICKER', 'DOUBLE ROLLER', 'BIG BOOTER', 'STEP-DOWN'];
 
     function getGroundY(x, z) {
-      let y = -z * (currentMap === 'tutorial' ? 0.1 : 0.14);
+      const diff = DIFFICULTIES[currentDiff];
+      let y = -z * (currentMap === 'tutorial' ? 0.1 : diff.slopeRate);
 
       if (currentMap === 'tutorial') {
         if (z > 30) {
@@ -798,6 +917,7 @@
           }
         }
       } else {
+        const jScale = diff.jumpScale;
         if (z > 25 && z < FINISH_Z - 14) {
           const idx = Math.floor((z - 25) / 75);
           const type = idx % 4;
@@ -805,29 +925,29 @@
 
           if (type === 0) {
             if (local < 11) {
-              y += Math.pow(local / 11, 1.55) * 3.4;
+              y += Math.pow(local / 11, 1.55) * 3.4 * jScale;
             } else if (local < 23) {
-              y += 3.4 * (1 - (local - 11) / 12);
+              y += 3.4 * jScale * (1 - (local - 11) / 12);
             }
           } else if (type === 1) {
             if (local < 11) {
-              y += Math.sin((local / 11) * Math.PI) * 2.4;
+              y += Math.sin((local / 11) * Math.PI) * 2.4 * jScale;
             } else if (local >= 16 && local < 29) {
-              y += Math.sin(((local - 16) / 13) * Math.PI) * 3.2;
+              y += Math.sin(((local - 16) / 13) * Math.PI) * 3.2 * jScale;
             }
           } else if (type === 2) {
             if (local < 14) {
-              y += Math.pow(local / 14, 1.6) * 4.8;
+              y += Math.pow(local / 14, 1.6) * 4.8 * jScale;
             } else if (local < 28) {
-              y += 4.8 * (1 - (local - 14) / 14);
+              y += 4.8 * jScale * (1 - (local - 14) / 14);
             }
           } else {
             if (local < 9) {
-              y += (local / 9) * 2.2;
+              y += (local / 9) * 2.2 * jScale;
             } else if (local < 16) {
-              y += 2.2;
+              y += 2.2 * jScale;
             } else if (local < 26) {
-              y += 2.2 - ((local - 16) / 10) * 3.2;
+              y += (2.2 - ((local - 16) / 10) * 3.2) * jScale;
             }
           }
         }
@@ -873,7 +993,7 @@
         const wy = getGroundY(lx, wz);
         posAttr.setY(i, wy);
 
-        const onTrail = Math.abs(lx) < 4.5;
+        const onTrail = Math.abs(lx) < 4.8;
         const c = currentMap === 'tutorial'
           ? new THREE.Color(onTrail ? '#78553a' : '#3f6212')
           : new THREE.Color(onTrail ? '#5c4033' : '#2d4c24');
@@ -951,11 +1071,11 @@
       trees.push({ mesh: tree, x: tx, z: tz });
     }
 
-    // --- Helper to Build Rider + Bike Mesh ---
+    // --- Helper to Build Rider + Bike Mesh (Tires sit flush on ground y=0) ---
     function createRiderMesh(frameColor, jerseyColor, helmetColor) {
       const root = new THREE.Group();
       const chassis = new THREE.Group();
-      chassis.position.y = 0.72;
+      chassis.position.y = 0.81; // tire radius 0.36 + tube 0.09 = 0.45 ground clearance
       root.add(chassis);
 
       const wGeo = new THREE.TorusGeometry(0.36, 0.09, 10, 20);
@@ -1033,20 +1153,21 @@
       return { root, chassis, rWheel, fWheel };
     }
 
-    // Player Bike
+    // Player Bike (flipPivot sits at wheel axle height 0.45 so tires never sink below ground)
     const bikeGroup = new THREE.Group();
     scene.add(bikeGroup);
     const flipPivot = new THREE.Group();
+    flipPivot.position.y = 0.45;
     bikeGroup.add(flipPivot);
     const playerVisual = createRiderMesh('#ef4444', '#0284c7', '#f97316');
-    playerVisual.root.position.y = -0.72;
+    playerVisual.root.position.y = -0.45;
     flipPivot.add(playerVisual.root);
 
     // --- Grand Prix Bot Racers ---
     const BOT_CONFIGS = [
-      { name: 'BOT KAI', laneX: -2.6, speedMult: 1.02, frame: '#22c55e', jersey: '#15803d', helmet: '#eab308' },
+      { name: 'BOT KAI', laneX: -2.6, speedMult: 1.03, frame: '#22c55e', jersey: '#15803d', helmet: '#eab308' },
       { name: 'BOT NOVA', laneX: 0.0, speedMult: 0.96, frame: '#a855f7', jersey: '#7e22ce', helmet: '#ec4899' },
-      { name: 'BOT JAX', laneX: 2.6, speedMult: 0.91, frame: '#38bdf8', jersey: '#0369a1', helmet: '#f8fafc' }
+      { name: 'BOT JAX', laneX: 2.6, speedMult: 0.9, frame: '#38bdf8', jersey: '#0369a1', helmet: '#f8fafc' }
     ];
 
     const bots = BOT_CONFIGS.map((cfg) => {
@@ -1070,12 +1191,13 @@
 
     function resetBots() {
       const showBots = gameMode === 'grandprix' && currentMap === 'park';
+      const diffBotMult = DIFFICULTIES[currentDiff].botSpeedMult;
       for (const b of bots) {
         b.vis.root.visible = showBots;
         b.x = b.baseLaneX;
         b.z = 6;
         b.y = getGroundY(b.x, b.z);
-        b.vz = 10.5 * b.speedMult;
+        b.vz = 10.5 * b.speedMult * diffBotMult;
         b.finished = false;
         b.finishTime = null;
         b.vis.root.position.set(b.x, b.y, b.z);
@@ -1186,6 +1308,7 @@
         tutorialBanner.style.display = 'none';
         parkBar.style.display = 'flex';
         finishGroup.visible = true;
+        finishGroup.position.set(0, getGroundY(0, FINISH_Z), FINISH_Z);
         mapNameEl.textContent = isGP ? 'GRAND PRIX' : '2: FREERIDE PARK';
         mapSwitchBtn.textContent = 'Back to Tutorial';
       } else {
@@ -1256,7 +1379,7 @@
         const place = ranks.findIndex((r) => r.isYou) + 1;
         const suffix = place === 1 ? 'ST' : place === 2 ? 'ND' : place === 3 ? 'RD' : 'TH';
         finishTitle.textContent = `${place}${suffix} PLACE!`;
-        finishSub.textContent = 'Grand Prix Finish Standings';
+        finishSub.textContent = `Grand Prix (${DIFFICULTIES[currentDiff].label})`;
         standingsList.style.display = 'block';
         standingsList.innerHTML = ranks
           .map((r, i) => {
@@ -1266,7 +1389,7 @@
           .join('');
       } else {
         finishTitle.textContent = 'FINISH LINE CROSSED!';
-        finishSub.textContent = 'Clean run down Freeride Park';
+        finishSub.textContent = `Freeride Park (${DIFFICULTIES[currentDiff].label})`;
         standingsList.style.display = 'none';
       }
 
@@ -1396,7 +1519,7 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    syncAdminSliders();
+    selectDifficulty('medium');
     loadMap('tutorial');
     const clock = new THREE.Clock();
 
@@ -1548,7 +1671,7 @@
       bikeGroup.rotation.set(0, state.yaw, 0);
 
       flipPivot.rotation.set(state.flipAngle, 0, 0);
-      playerVisual.chassis.position.y = 0.72 - state.suspension;
+      playerVisual.chassis.position.y = 0.81 - state.suspension;
       playerVisual.rWheel.position.y = -0.36 - state.suspension * 0.7;
       playerVisual.fWheel.position.y = -0.36 - state.suspension * 0.7;
 
@@ -1558,12 +1681,13 @@
 
       // Update Grand Prix bots
       if (gameMode === 'grandprix' && currentMap === 'park') {
+        const diffBotMult = DIFFICULTIES[currentDiff].botSpeedMult;
         for (const b of bots) {
           b.phase += dt * 1.4;
           const targetLane = b.baseLaneX + Math.sin(b.phase) * 0.9;
           b.x += (targetLane - b.x) * 2.5 * dt;
           const bSlope = (getGroundY(b.x, b.z + 1.5) - getGroundY(b.x, b.z - 1.5)) / 3;
-          const desiredVz = (b.finished ? 9.5 : 13.5 * b.speedMult) - bSlope * 6;
+          const desiredVz = (b.finished ? 9.5 : 13.5 * b.speedMult * diffBotMult) - bSlope * 6;
           b.vz += (desiredVz - b.vz) * 2.0 * dt;
           b.z += b.vz * dt;
           b.y = getGroundY(b.x, b.z);
