@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>3D MTB Flow - Tutorial & Freeride Park</title>
+  <title>3D MTB Flow - Freeplay & Grand Prix</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -14,6 +14,90 @@
       user-select: none;
     }
 
+    /* Main Menu Overlay */
+    #mainMenu {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #1e293b 0%, #070c14 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 80;
+    }
+    .menu-card {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
+      border-radius: 20px;
+      padding: 34px 38px;
+      width: min(460px, 92vw);
+      text-align: center;
+    }
+    .menu-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #38bdf8;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      margin-bottom: 10px;
+    }
+    .menu-card h1 {
+      margin: 0 0 6px;
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+    .menu-sub {
+      margin: 0 0 24px;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .mode-btn {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 18px 14px;
+      color: #f8fafc;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    }
+    .mode-btn:hover {
+      transform: translateY(-2px);
+      border-color: #38bdf8;
+      background: rgba(30, 41, 59, 1);
+    }
+    .mode-btn.gp:hover {
+      border-color: #fbbf24;
+    }
+    .mode-title {
+      display: block;
+      font-size: 16px;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+    .mode-btn.free .mode-title { color: #38bdf8; }
+    .mode-btn.gp .mode-title { color: #fbbf24; }
+    .mode-desc {
+      display: block;
+      font-size: 12px;
+      color: #94a3b8;
+      line-height: 1.35;
+    }
+    .menu-foot {
+      font-size: 11px;
+      color: #64748b;
+    }
+
     /* Main HUD */
     #hud {
       position: fixed;
@@ -22,8 +106,8 @@
       transform: translateX(-50%);
       display: flex;
       align-items: center;
-      gap: 16px;
-      background: rgba(15, 23, 42, 0.85);
+      gap: 14px;
+      background: rgba(15, 23, 42, 0.86);
       backdrop-filter: blur(8px);
       padding: 10px 18px;
       border-radius: 12px;
@@ -55,10 +139,17 @@
       border-color: rgba(251, 191, 36, 0.55);
       background: rgba(245, 158, 11, 0.18);
       color: #fde68a;
-      letter-spacing: 0.4px;
     }
     #adminTriggerBtn:hover {
       background: rgba(245, 158, 11, 0.34);
+    }
+    #menuBtn {
+      border-color: rgba(192, 132, 252, 0.55);
+      background: rgba(147, 51, 234, 0.22);
+      color: #f3e8ff;
+    }
+    #menuBtn:hover {
+      background: rgba(147, 51, 234, 0.38);
     }
 
     /* Admin Code Prompt Modal */
@@ -70,7 +161,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 60;
+      z-index: 90;
     }
     .admin-code-card {
       background: rgba(15, 23, 42, 0.96);
@@ -233,7 +324,7 @@
       margin-top: 4px;
     }
 
-    /* Map 2 Progress & Feature Tag */
+    /* Map 2 / Grand Prix Progress Bar */
     #parkBar {
       position: fixed;
       top: 66px;
@@ -242,7 +333,7 @@
       display: none;
       align-items: center;
       gap: 14px;
-      background: rgba(15, 23, 42, 0.82);
+      background: rgba(15, 23, 42, 0.84);
       border: 1px solid rgba(251, 191, 36, 0.45);
       padding: 6px 16px;
       border-radius: 999px;
@@ -267,11 +358,11 @@
       z-index: 12;
     }
 
-    /* Map 2 Finish Overlay */
+    /* Finish / Grand Prix Results Modal */
     #finishModal {
       position: fixed;
       inset: 0;
-      background: rgba(9, 13, 22, 0.78);
+      background: rgba(9, 13, 22, 0.8);
       backdrop-filter: blur(6px);
       display: none;
       align-items: center;
@@ -283,18 +374,18 @@
       border: 2px solid #4ade80;
       border-radius: 18px;
       padding: 28px 34px;
-      width: min(380px, 90vw);
+      width: min(410px, 92vw);
       text-align: center;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
     }
     .finish-card h2 {
       margin: 0 0 6px;
-      font-size: 26px;
+      font-size: 25px;
       font-weight: 900;
       color: #4ade80;
     }
     .finish-stats {
-      margin: 18px 0;
+      margin: 16px 0;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
@@ -314,6 +405,24 @@
       font-size: 16px;
       color: #f8fafc;
     }
+    #standingsList {
+      text-align: left;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 12px;
+      display: none;
+    }
+    .stand-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .stand-row:last-child { border-bottom: none; }
+    .stand-you { color: #38bdf8; font-weight: 800; }
     .finish-btns {
       display: flex;
       gap: 10px;
@@ -331,7 +440,7 @@
       background: #22c55e;
       color: #052e16;
     }
-    #btnFinishTutorial {
+    #btnBackToMenu {
       background: #1e293b;
       color: #e2e8f0;
       border: 1px solid rgba(255, 255, 255, 0.15);
@@ -383,22 +492,44 @@
   </style>
 </head>
 <body>
+  <!-- Main Menu -->
+  <div id="mainMenu">
+    <div class="menu-card">
+      <div class="menu-tag">DOWNHILL MOUNTAIN BIKE</div>
+      <h1>3D MTB FLOW</h1>
+      <p class="menu-sub">Choose how you want to ride.</p>
+      <div class="mode-grid">
+        <button id="btnModeFreeplay" class="mode-btn free" type="button">
+          <span class="mode-title">FREEPLAY</span>
+          <span class="mode-desc">Tutorial trail &amp; freeride jump park with tricks.</span>
+        </button>
+        <button id="btnModeGrandPrix" class="mode-btn gp" type="button">
+          <span class="mode-title">GRAND PRIX</span>
+          <span class="mode-desc">Race 3 bot riders downhill to the 920m finish.</span>
+        </button>
+      </div>
+      <div class="menu-foot">A/D Steer &bull; W/S Speed &bull; Space Hop &bull; Q/E Flips</div>
+    </div>
+  </div>
+
   <!-- Top HUD -->
   <div id="hud">
-    <div>MAP <span id="mapName" class="purple">1: TUTORIAL</span></div>
+    <div>MODE <span id="mapName" class="purple">FREEPLAY</span></div>
+    <div id="posWrap" style="display:none;">POS <span id="racePos" class="gold">1/4</span></div>
     <div>SPEED <span id="speed" class="cyan">0 km/h</span></div>
     <div>SCORE <span id="score" class="gold">0</span></div>
     <div>FLIPS <span id="flips" class="green">0</span></div>
     <div>STATE <span id="air" class="cyan">GROUND</span></div>
     <button id="mapSwitchBtn" class="hud-btn" type="button">Skip to Map 2</button>
-    <button id="adminTriggerBtn" class="hud-btn" type="button">8282240571</button>
+    <button id="adminTriggerBtn" class="hud-btn" type="button">ADMIN PANEL</button>
+    <button id="menuBtn" class="hud-btn" type="button">MENU</button>
   </div>
 
   <!-- Admin Code Prompt -->
   <div id="adminCodeModal">
     <div class="admin-code-card">
-      <h3>ADMIN ACCESS</h3>
-      <p>Enter admin code to open controls.</p>
+      <h3>ADMIN PANEL</h3>
+      <p>Enter admin code to unlock controls.</p>
       <input id="adminCodeInput" type="password" placeholder="CODE" maxlength="10" autocomplete="off" />
       <div id="adminCodeError"></div>
       <div class="modal-row">
@@ -447,7 +578,7 @@
     <div id="tutSub">Carve left and right down the trail</div>
   </div>
 
-  <!-- Map 2 Progress & Feature Tag -->
+  <!-- Map 2 / Grand Prix Progress & Feature Tag -->
   <div id="parkBar">
     <span id="jumpTypeTag">LINE: FLOW KICKER</span>
     <span>&bull;</span>
@@ -456,19 +587,20 @@
 
   <div id="flipCallout">BACKFLIP!</div>
 
-  <!-- Map 2 Finish Modal -->
+  <!-- Finish / Grand Prix Modal -->
   <div id="finishModal">
     <div class="finish-card">
-      <h2>FINISH LINE CROSSED!</h2>
-      <div style="font-size:13px;color:#94a3b8;">Clean run down Freeride Park</div>
+      <h2 id="finishTitle">FINISH LINE CROSSED!</h2>
+      <div id="finishSub" style="font-size:13px;color:#94a3b8;">Clean run down Freeride Park</div>
       <div class="finish-stats">
         <div class="stat-box"><span>SCORE</span><strong id="finScore">0</strong></div>
         <div class="stat-box"><span>FLIPS</span><strong id="finFlips">0</strong></div>
         <div class="stat-box"><span>TIME</span><strong id="finTime">0.0s</strong></div>
       </div>
+      <div id="standingsList"></div>
       <div class="finish-btns">
-        <button id="btnReplayPark" type="button">RIDE AGAIN</button>
-        <button id="btnFinishTutorial" type="button">TUTORIAL</button>
+        <button id="btnReplayPark" type="button">RACE AGAIN</button>
+        <button id="btnBackToMenu" type="button">MAIN MENU</button>
       </div>
     </div>
   </div>
@@ -506,7 +638,9 @@
     const ADMIN_CODE = '2405';
     let adminUnlocked = false;
     let adminModalOpen = false;
+    let menuOpen = true;
 
+    const mainMenu = document.getElementById('mainMenu');
     const adminTriggerBtn = document.getElementById('adminTriggerBtn');
     const adminCodeModal = document.getElementById('adminCodeModal');
     const adminCodeInput = document.getElementById('adminCodeInput');
@@ -638,7 +772,10 @@
     scene.add(dirLight);
     scene.add(dirLight.target);
 
-    // --- Map & Finish Configuration ---
+    // --- Mode & Map State ---
+    // gameMode: 'freeplay' or 'grandprix'
+    // currentMap: 'tutorial' or 'park'
+    let gameMode = 'freeplay';
     let currentMap = 'tutorial';
     const FINISH_Z = 920;
     let runFinished = false;
@@ -661,7 +798,6 @@
           }
         }
       } else {
-        // Park jumps up to FINISH_Z, then smooth run-out past the finish arch
         if (z > 25 && z < FINISH_Z - 14) {
           const idx = Math.floor((z - 25) / 75);
           const type = idx % 4;
@@ -704,7 +840,7 @@
       return y;
     }
 
-    // --- Continuous Terrain Streaming (No Disappear & No White Void Behind) ---
+    // --- Continuous Terrain Streaming ---
     const chunkLength = 560;
     const chunkWidth = 150;
     const segX = 56;
@@ -750,7 +886,7 @@
       terrainGeo.computeBoundingBox();
     }
 
-    // --- Map 2 Finish Arch ---
+    // --- Finish Arch ---
     const finishGroup = new THREE.Group();
     const pillarGeo = new THREE.CylinderGeometry(0.25, 0.32, 5.2, 10);
     const pillarMat = new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.4 });
@@ -815,88 +951,136 @@
       trees.push({ mesh: tree, x: tx, z: tz });
     }
 
-    // --- MTB + Rider + Helmet ---
+    // --- Helper to Build Rider + Bike Mesh ---
+    function createRiderMesh(frameColor, jerseyColor, helmetColor) {
+      const root = new THREE.Group();
+      const chassis = new THREE.Group();
+      chassis.position.y = 0.72;
+      root.add(chassis);
+
+      const wGeo = new THREE.TorusGeometry(0.36, 0.09, 10, 20);
+      wGeo.rotateY(Math.PI / 2);
+      const tMat = new THREE.MeshStandardMaterial({ color: '#111827', roughness: 0.85 });
+
+      const rWheel = new THREE.Mesh(wGeo, tMat);
+      rWheel.position.set(0, -0.36, -0.58);
+      rWheel.castShadow = true;
+      chassis.add(rWheel);
+
+      const fWheel = new THREE.Mesh(wGeo, tMat);
+      fWheel.position.set(0, -0.36, 0.58);
+      fWheel.castShadow = true;
+      chassis.add(fWheel);
+
+      const fMat = new THREE.MeshStandardMaterial({ color: frameColor, roughness: 0.35, metalness: 0.4 });
+      const fkMat = new THREE.MeshStandardMaterial({ color: '#f59e0b', roughness: 0.25, metalness: 0.7 });
+
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 0.85), fMat);
+      frame.position.set(0, 0.05, 0);
+      frame.rotation.x = -0.22;
+      frame.castShadow = true;
+      chassis.add(frame);
+
+      const fork = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.65, 8), fkMat);
+      fork.position.set(0, -0.04, 0.52);
+      fork.rotation.x = -0.35;
+      fork.castShadow = true;
+      chassis.add(fork);
+
+      const shock = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.42, 8), fkMat);
+      shock.position.set(0, 0.08, -0.22);
+      shock.rotation.x = 0.75;
+      chassis.add(shock);
+
+      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.68, 8), tMat);
+      bar.rotation.z = Math.PI / 2;
+      bar.position.set(0, 0.28, 0.42);
+      chassis.add(bar);
+
+      const rider = new THREE.Group();
+      rider.position.set(0, 0.22, -0.05);
+      chassis.add(rider);
+
+      const jMat = new THREE.MeshStandardMaterial({ color: jerseyColor, roughness: 0.6 });
+      const torsoMesh = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.46, 0.24), jMat);
+      torsoMesh.position.set(0, 0.24, 0.06);
+      torsoMesh.rotation.x = 0.45;
+      torsoMesh.castShadow = true;
+      rider.add(torsoMesh);
+
+      const head = new THREE.Group();
+      head.position.set(0, 0.54, 0.22);
+      rider.add(head);
+
+      const hMat = new THREE.MeshStandardMaterial({ color: helmetColor, roughness: 0.3, metalness: 0.2 });
+      const shell = new THREE.Mesh(new THREE.SphereGeometry(0.195, 16, 16), hMat);
+      shell.scale.set(1, 0.95, 1.08);
+      shell.castShadow = true;
+      head.add(shell);
+
+      const gMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.15, metalness: 0.6 });
+      const gog = new THREE.Mesh(new THREE.BoxGeometry(0.33, 0.085, 0.1), gMat);
+      gog.position.set(0, 0.01, 0.15);
+      head.add(gog);
+
+      const vMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.5 });
+      const vis = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.03, 0.16), vMat);
+      vis.position.set(0, 0.085, 0.18);
+      vis.rotation.x = 0.28;
+      vis.castShadow = true;
+      head.add(vis);
+
+      return { root, chassis, rWheel, fWheel };
+    }
+
+    // Player Bike
     const bikeGroup = new THREE.Group();
     scene.add(bikeGroup);
-
     const flipPivot = new THREE.Group();
     bikeGroup.add(flipPivot);
+    const playerVisual = createRiderMesh('#ef4444', '#0284c7', '#f97316');
+    playerVisual.root.position.y = -0.72;
+    flipPivot.add(playerVisual.root);
 
-    const chassisPivot = new THREE.Group();
-    chassisPivot.position.y = 0.72;
-    flipPivot.add(chassisPivot);
+    // --- Grand Prix Bot Racers ---
+    const BOT_CONFIGS = [
+      { name: 'BOT KAI', laneX: -2.6, speedMult: 1.02, frame: '#22c55e', jersey: '#15803d', helmet: '#eab308' },
+      { name: 'BOT NOVA', laneX: 0.0, speedMult: 0.96, frame: '#a855f7', jersey: '#7e22ce', helmet: '#ec4899' },
+      { name: 'BOT JAX', laneX: 2.6, speedMult: 0.91, frame: '#38bdf8', jersey: '#0369a1', helmet: '#f8fafc' }
+    ];
 
-    const wheelGeo = new THREE.TorusGeometry(0.36, 0.09, 10, 20);
-    wheelGeo.rotateY(Math.PI / 2);
-    const tireMat = new THREE.MeshStandardMaterial({ color: '#111827', roughness: 0.85 });
+    const bots = BOT_CONFIGS.map((cfg) => {
+      const vis = createRiderMesh(cfg.frame, cfg.jersey, cfg.helmet);
+      vis.root.visible = false;
+      scene.add(vis.root);
+      return {
+        name: cfg.name,
+        baseLaneX: cfg.laneX,
+        x: cfg.laneX,
+        y: 0,
+        z: 6,
+        vz: 10,
+        speedMult: cfg.speedMult,
+        phase: Math.random() * Math.PI * 2,
+        finished: false,
+        finishTime: null,
+        vis
+      };
+    });
 
-    const rearWheel = new THREE.Mesh(wheelGeo, tireMat);
-    rearWheel.position.set(0, 0.36, -0.58);
-    rearWheel.castShadow = true;
-    flipPivot.add(rearWheel);
-
-    const frontWheel = new THREE.Mesh(wheelGeo, tireMat);
-    frontWheel.position.set(0, 0.36, 0.58);
-    frontWheel.castShadow = true;
-    flipPivot.add(frontWheel);
-
-    const frameMat = new THREE.MeshStandardMaterial({ color: '#ef4444', roughness: 0.35, metalness: 0.4 });
-    const forkMat = new THREE.MeshStandardMaterial({ color: '#f59e0b', roughness: 0.25, metalness: 0.7 });
-
-    const mainFrame = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 0.85), frameMat);
-    mainFrame.position.set(0, 0.05, 0);
-    mainFrame.rotation.x = -0.22;
-    mainFrame.castShadow = true;
-    chassisPivot.add(mainFrame);
-
-    const frontFork = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.65, 8), forkMat);
-    frontFork.position.set(0, -0.04, 0.52);
-    frontFork.rotation.x = -0.35;
-    frontFork.castShadow = true;
-    chassisPivot.add(frontFork);
-
-    const rearShock = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.42, 8), forkMat);
-    rearShock.position.set(0, 0.08, -0.22);
-    rearShock.rotation.x = 0.75;
-    chassisPivot.add(rearShock);
-
-    const barMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.68, 8), tireMat);
-    barMesh.rotation.z = Math.PI / 2;
-    barMesh.position.set(0, 0.28, 0.42);
-    chassisPivot.add(barMesh);
-
-    const riderGroup = new THREE.Group();
-    riderGroup.position.set(0, 0.22, -0.05);
-    chassisPivot.add(riderGroup);
-
-    const jerseyMat = new THREE.MeshStandardMaterial({ color: '#0284c7', roughness: 0.6 });
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.46, 0.24), jerseyMat);
-    torso.position.set(0, 0.24, 0.06);
-    torso.rotation.x = 0.45;
-    torso.castShadow = true;
-    riderGroup.add(torso);
-
-    const headGroup = new THREE.Group();
-    headGroup.position.set(0, 0.54, 0.22);
-    riderGroup.add(headGroup);
-
-    const helmetShellMat = new THREE.MeshStandardMaterial({ color: '#f97316', roughness: 0.3, metalness: 0.2 });
-    const helmetShell = new THREE.Mesh(new THREE.SphereGeometry(0.195, 16, 16), helmetShellMat);
-    helmetShell.scale.set(1, 0.95, 1.08);
-    helmetShell.castShadow = true;
-    headGroup.add(helmetShell);
-
-    const goggleMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.15, metalness: 0.6 });
-    const goggles = new THREE.Mesh(new THREE.BoxGeometry(0.33, 0.085, 0.1), goggleMat);
-    goggles.position.set(0, 0.01, 0.15);
-    headGroup.add(goggles);
-
-    const visorMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.5 });
-    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.03, 0.16), visorMat);
-    visor.position.set(0, 0.085, 0.18);
-    visor.rotation.x = 0.28;
-    visor.castShadow = true;
-    headGroup.add(visor);
+    function resetBots() {
+      const showBots = gameMode === 'grandprix' && currentMap === 'park';
+      for (const b of bots) {
+        b.vis.root.visible = showBots;
+        b.x = b.baseLaneX;
+        b.z = 6;
+        b.y = getGroundY(b.x, b.z);
+        b.vz = 10.5 * b.speedMult;
+        b.finished = false;
+        b.finishTime = null;
+        b.vis.root.position.set(b.x, b.y, b.z);
+      }
+    }
 
     // --- UI & Controls ---
     const keys = {};
@@ -904,6 +1088,8 @@
     const btnFrontflip = document.getElementById('btnFrontflip');
     const flipCallout = document.getElementById('flipCallout');
     const mapNameEl = document.getElementById('mapName');
+    const posWrap = document.getElementById('posWrap');
+    const racePosEl = document.getElementById('racePos');
     const mapSwitchBtn = document.getElementById('mapSwitchBtn');
     const tutorialBanner = document.getElementById('tutorialBanner');
     const tutStepLabel = document.getElementById('tutStepLabel');
@@ -913,6 +1099,9 @@
     const jumpTypeTag = document.getElementById('jumpTypeTag');
     const finishDistTag = document.getElementById('finishDistTag');
     const finishModal = document.getElementById('finishModal');
+    const finishTitle = document.getElementById('finishTitle');
+    const finishSub = document.getElementById('finishSub');
+    const standingsList = document.getElementById('standingsList');
 
     document.querySelectorAll('button').forEach((btn) => {
       btn.addEventListener('keydown', (e) => {
@@ -987,34 +1176,37 @@
     let tutBrakeDone = false;
     let tutTransitionTimer = 0;
 
-    function updateTutorialUI() {
+    function updateModeAndMapUI() {
       finishModal.style.display = 'none';
+      const isGP = gameMode === 'grandprix';
+      posWrap.style.display = isGP ? 'block' : 'none';
+      mapSwitchBtn.style.display = isGP ? 'none' : 'inline-block';
+
       if (currentMap !== 'tutorial') {
         tutorialBanner.style.display = 'none';
         parkBar.style.display = 'flex';
         finishGroup.visible = true;
-        mapNameEl.textContent = '2: FREERIDE PARK';
+        mapNameEl.textContent = isGP ? 'GRAND PRIX' : '2: FREERIDE PARK';
         mapSwitchBtn.textContent = 'Back to Tutorial';
-        return;
-      }
-
-      tutorialBanner.style.display = 'block';
-      parkBar.style.display = 'none';
-      finishGroup.visible = false;
-      mapNameEl.textContent = '1: TUTORIAL';
-      mapSwitchBtn.textContent = 'Skip to Map 2';
-
-      if (tutStep < TUTORIAL_STEPS.length) {
-        const s = TUTORIAL_STEPS[tutStep];
-        tutStepLabel.textContent = s.label;
-        tutPrompt.textContent = s.prompt;
-        tutSub.textContent = s.sub;
-        tutorialBanner.style.borderColor = '#38bdf8';
       } else {
-        tutStepLabel.textContent = 'TUTORIAL COMPLETE!';
-        tutPrompt.textContent = 'Loading Map 2: Freeride Jump Park...';
-        tutSub.textContent = 'Ride to the finish line at 920m!';
-        tutorialBanner.style.borderColor = '#4ade80';
+        tutorialBanner.style.display = 'block';
+        parkBar.style.display = 'none';
+        finishGroup.visible = false;
+        mapNameEl.textContent = '1: TUTORIAL';
+        mapSwitchBtn.textContent = 'Skip to Map 2';
+
+        if (tutStep < TUTORIAL_STEPS.length) {
+          const s = TUTORIAL_STEPS[tutStep];
+          tutStepLabel.textContent = s.label;
+          tutPrompt.textContent = s.prompt;
+          tutSub.textContent = s.sub;
+          tutorialBanner.style.borderColor = '#38bdf8';
+        } else {
+          tutStepLabel.textContent = 'TUTORIAL COMPLETE!';
+          tutPrompt.textContent = 'Loading Map 2: Freeride Jump Park...';
+          tutSub.textContent = 'Ride to the finish line at 920m!';
+          tutorialBanner.style.borderColor = '#4ade80';
+        }
       }
     }
 
@@ -1025,34 +1217,100 @@
         tutTransitionTimer = 2.0;
         showCallout('TUTORIAL COMPLETE!');
       }
-      updateTutorialUI();
+      updateModeAndMapUI();
     }
 
     let state, score, flipsCount, lastTerrainZ;
+
+    function getRaceRankings() {
+      const entries = [
+        { name: 'YOU', z: state.z, finished: runFinished, time: runFinished ? runTime : Infinity, isYou: true },
+        ...bots.map((b) => ({
+          name: b.name,
+          z: b.z,
+          finished: b.finished,
+          time: b.finished ? b.finishTime : Infinity,
+          isYou: false
+        }))
+      ];
+      entries.sort((a, b) => {
+        if (a.finished && b.finished) return a.time - b.time;
+        if (a.finished) return -1;
+        if (b.finished) return 1;
+        return b.z - a.z;
+      });
+      return entries;
+    }
 
     function triggerFinishLine() {
       if (runFinished) return;
       runFinished = true;
       score += 500;
+
       document.getElementById('finScore').textContent = Math.floor(score);
       document.getElementById('finFlips').textContent = flipsCount;
       document.getElementById('finTime').textContent = `${runTime.toFixed(1)}s`;
+
+      if (gameMode === 'grandprix') {
+        const ranks = getRaceRankings();
+        const place = ranks.findIndex((r) => r.isYou) + 1;
+        const suffix = place === 1 ? 'ST' : place === 2 ? 'ND' : place === 3 ? 'RD' : 'TH';
+        finishTitle.textContent = `${place}${suffix} PLACE!`;
+        finishSub.textContent = 'Grand Prix Finish Standings';
+        standingsList.style.display = 'block';
+        standingsList.innerHTML = ranks
+          .map((r, i) => {
+            const status = r.finished ? `${r.time.toFixed(1)}s` : `${Math.max(0, Math.round(r.z))}m`;
+            return `<div class="stand-row ${r.isYou ? 'stand-you' : ''}"><span>#${i + 1} ${r.name}</span><span>${status}</span></div>`;
+          })
+          .join('');
+      } else {
+        finishTitle.textContent = 'FINISH LINE CROSSED!';
+        finishSub.textContent = 'Clean run down Freeride Park';
+        standingsList.style.display = 'none';
+      }
+
       finishModal.style.display = 'flex';
     }
+
+    function startMode(mode) {
+      gameMode = mode;
+      menuOpen = false;
+      mainMenu.style.display = 'none';
+      if (mode === 'grandprix') {
+        loadMap('park');
+      } else {
+        loadMap('tutorial');
+      }
+    }
+
+    document.getElementById('btnModeFreeplay').addEventListener('click', () => startMode('freeplay'));
+    document.getElementById('btnModeGrandPrix').addEventListener('click', () => startMode('grandprix'));
+
+    document.getElementById('menuBtn').addEventListener('click', function () {
+      this.blur();
+      menuOpen = true;
+      finishModal.style.display = 'none';
+      mainMenu.style.display = 'flex';
+    });
 
     document.getElementById('btnReplayPark').addEventListener('click', () => {
       loadMap('park');
     });
-    document.getElementById('btnFinishTutorial').addEventListener('click', () => {
-      loadMap('tutorial');
+
+    document.getElementById('btnBackToMenu').addEventListener('click', () => {
+      menuOpen = true;
+      finishModal.style.display = 'none';
+      mainMenu.style.display = 'flex';
     });
+
     document.getElementById('btnAdminFinish').addEventListener('click', () => {
       if (currentMap !== 'park') loadMap('park');
       state.z = FINISH_Z - 2;
       state.x = 0;
       state.y = getGroundY(0, state.z);
-      updateTerrainGeometry(state.z + 150);
-      lastTerrainZ = state.z + 150;
+      lastTerrainZ = state.z + 190;
+      updateTerrainGeometry(lastTerrainZ);
     });
 
     function loadMap(mapId) {
@@ -1065,7 +1323,7 @@
         tutBrakeDone = false;
         tutTransitionTimer = 0;
       }
-      updateTutorialUI();
+      updateModeAndMapUI();
       resetState();
     }
 
@@ -1099,9 +1357,9 @@
       score = 0;
       flipsCount = 0;
 
-      // Center terrain so 180 units stay behind the bike and 380 units stay ahead
       lastTerrainZ = startZ + 190;
       updateTerrainGeometry(lastTerrainZ);
+      resetBots();
 
       for (const t of trees) {
         t.z = startZ + Math.random() * 280 - 20;
@@ -1114,7 +1372,7 @@
     }
 
     window.addEventListener('keydown', (e) => {
-      if (adminModalOpen) return;
+      if (adminModalOpen || menuOpen) return;
       if (e.code === 'Space' || e.key === ' ') {
         e.preventDefault();
       }
@@ -1145,6 +1403,11 @@
     function animate() {
       requestAnimationFrame(animate);
       const dt = Math.min(0.05, clock.getDelta());
+
+      if (menuOpen) {
+        renderer.render(scene, camera);
+        return;
+      }
 
       if (currentMap === 'tutorial' && tutStep >= TUTORIAL_STEPS.length && tutTransitionTimer > 0) {
         tutTransitionTimer -= dt;
@@ -1202,7 +1465,7 @@
       }
 
       if (state.grounded) {
-        const baseDrive = currentMap === 'tutorial' ? 9.0 : 11.0;
+        const baseDrive = currentMap === 'tutorial' ? 9.0 : 11.5;
         const speedCap = runFinished ? 10 : tuning.maxSpeed;
         state.vz += ((-slopeZ * 11 + (boost ? 12 : 0) - (brake ? 14 : 0) + (baseDrive - state.vz) * 1.4)) * dt;
         state.vz = THREE.MathUtils.clamp(state.vz, 2, speedCap);
@@ -1285,13 +1548,41 @@
       bikeGroup.rotation.set(0, state.yaw, 0);
 
       flipPivot.rotation.set(state.flipAngle, 0, 0);
-      chassisPivot.position.y = 0.72 - state.suspension;
-      rearWheel.position.y = 0.36 - state.suspension * 0.7;
-      frontWheel.position.y = 0.36 - state.suspension * 0.7;
+      playerVisual.chassis.position.y = 0.72 - state.suspension;
+      playerVisual.rWheel.position.y = -0.36 - state.suspension * 0.7;
+      playerVisual.fWheel.position.y = -0.36 - state.suspension * 0.7;
 
       const wheelRot = state.vz * dt * 2.8;
-      rearWheel.rotation.x += wheelRot;
-      frontWheel.rotation.x += wheelRot;
+      playerVisual.rWheel.rotation.x += wheelRot;
+      playerVisual.fWheel.rotation.x += wheelRot;
+
+      // Update Grand Prix bots
+      if (gameMode === 'grandprix' && currentMap === 'park') {
+        for (const b of bots) {
+          b.phase += dt * 1.4;
+          const targetLane = b.baseLaneX + Math.sin(b.phase) * 0.9;
+          b.x += (targetLane - b.x) * 2.5 * dt;
+          const bSlope = (getGroundY(b.x, b.z + 1.5) - getGroundY(b.x, b.z - 1.5)) / 3;
+          const desiredVz = (b.finished ? 9.5 : 13.5 * b.speedMult) - bSlope * 6;
+          b.vz += (desiredVz - b.vz) * 2.0 * dt;
+          b.z += b.vz * dt;
+          b.y = getGroundY(b.x, b.z);
+
+          if (!b.finished && b.z >= FINISH_Z) {
+            b.finished = true;
+            b.finishTime = runTime;
+          }
+
+          b.vis.root.position.set(b.x, b.y, b.z);
+          b.vis.root.rotation.set(-Math.atan(bSlope), Math.sin(b.phase) * 0.12, 0);
+          b.vis.rWheel.rotation.x += b.vz * dt * 2.8;
+          b.vis.fWheel.rotation.x += b.vz * dt * 2.8;
+        }
+
+        const ranks = getRaceRankings();
+        const myRank = ranks.findIndex((r) => r.isYou) + 1;
+        racePosEl.textContent = `${myRank}/4`;
+      }
 
       if (currentMap === 'park') {
         const upcomingSection = Math.floor((Math.max(25, state.z + 15) - 25) / 75);
@@ -1301,7 +1592,6 @@
         finishDistTag.textContent = rem > 0 ? `FINISH: ${rem}m` : 'FINISH: CROSSED!';
       }
 
-      // Stream terrain well ahead while keeping 180+ units behind camera
       if (state.z > lastTerrainZ - 90) {
         lastTerrainZ = state.z + 190;
         updateTerrainGeometry(lastTerrainZ);
