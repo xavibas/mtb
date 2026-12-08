@@ -415,7 +415,7 @@
     <div class="topbar">
       <div>
         <h1>Circuit Rush 3D</h1>
-        <p id="raceSub">3 laps to win • True 3D + 4D Rift • Manual Steering • Shift Drift • Boost Button</p>
+        <p id="raceSub">3 laps to win • Straight Drive • Shift-Only Turn/Drift • Massive Floor Trail</p>
       </div>
       <div class="pills">
         <span class="pill accent" id="lapPill">Lap: 1/3</span>
@@ -442,7 +442,7 @@
           </div>
 
           <div class="stat-line" id="modeDescText" style="margin-top:10px;">
-            Free run on the massive 3D kart circuit — steer yourself with A/D or ←/→, W/↑ gas, Shift drift, E/button boost.
+            Drives straight on its own line — hold Shift + Left/Right to turn & drift, W/↑ gas, E/button boost.
           </div>
 
           <div id="gpInfoBox" class="hidden" style="margin-top:12px;">
@@ -480,7 +480,7 @@
               <span class="pill gold" style="padding:3px 8px;font-size:11px;">Top Speed</span>
             </div>
             <div class="stat-line">Speed: ★★★★★ • Drift/Turns: ★★★☆☆</div>
-            <div class="stat-line">Blistering top speed on long 3D straights with heavy boost.</div>
+            <div class="stat-line">Blistering straight-line top speed with heavy boost.</div>
           </div>
 
           <div class="car-card" data-car="drift">
@@ -489,7 +489,7 @@
               <span class="pill accent" style="padding:3px 8px;font-size:11px;">Drift King</span>
             </div>
             <div class="stat-line">Speed: ★★★☆☆ • Drift/Turns: ★★★★★</div>
-            <div class="stat-line">Fast drift angle build-up, snappy turn-in, and quick mini-boost exits.</div>
+            <div class="stat-line">Fastest Shift-drift carve, sharp direction shift, and quick mini-boost exits.</div>
           </div>
 
           <div class="car-card" data-car="balanced">
@@ -498,7 +498,7 @@
               <span class="pill good" style="padding:3px 8px;font-size:11px;">All-Round</span>
             </div>
             <div class="stat-line">Speed: ★★★★☆ • Drift/Turns: ★★★★☆</div>
-            <div class="stat-line">Even straight speed and clean drift control across every 3D corner.</div>
+            <div class="stat-line">Balanced straight speed and smooth Shift-drift control.</div>
           </div>
 
           <div style="margin-top:16px;">
@@ -535,13 +535,13 @@
           </div>
           <div class="row-inline">
             <button class="btn gold" id="boostBtn" type="button">⚡ BOOST (E)</button>
-            <button class="btn primary" id="driftBtn" type="button">🌀 DRIFT (Shift)</button>
+            <button class="btn primary" id="driftBtn" type="button">🌀 DRIFT / TURN (Shift)</button>
           </div>
         </div>
 
         <div class="controls-bar">
           <div>
-            Steer: <strong>A / D</strong> or <strong>← / →</strong> • Gas: <strong>W / ↑</strong> • Brake/Rev: <strong>S / ↓</strong> • Drift: <strong>Shift</strong> • Boost: <strong>E</strong> or button
+            Gas: <strong>W / ↑</strong> • Brake/Rev: <strong>S / ↓</strong> • Turn &amp; Drift (ONLY with Shift): <strong>Shift + A/D or ←/→</strong> • Boost: <strong>E</strong> or button
           </div>
           <div class="row-inline">
             <button class="btn" id="padLeft" type="button">◀ Left</button>
@@ -594,9 +594,8 @@
           maxSpeed: 1.55,
           accel: 0.032,
           brake: 0.042,
-          turnRate: 0.034,
-          driftTurnBonus: 0.018,
-          driftChargeRate: 1.1,
+          driftTurnRate: 0.046,
+          driftChargeRate: 1.15,
           boostPower: 0.58
         },
         drift: {
@@ -606,9 +605,8 @@
           maxSpeed: 1.35,
           accel: 0.034,
           brake: 0.042,
-          turnRate: 0.048,
-          driftTurnBonus: 0.028,
-          driftChargeRate: 1.6,
+          driftTurnRate: 0.068,
+          driftChargeRate: 1.65,
           boostPower: 0.52
         },
         balanced: {
@@ -618,21 +616,19 @@
           maxSpeed: 1.45,
           accel: 0.033,
           brake: 0.042,
-          turnRate: 0.041,
-          driftTurnBonus: 0.022,
-          driftChargeRate: 1.3,
+          driftTurnRate: 0.056,
+          driftChargeRate: 1.35,
           boostPower: 0.55
         }
       };
 
       const MODE_INFO = {
-        free: 'Free run on the massive 3D kart circuit — steer yourself with A/D or ←/→, W/↑ gas, Shift drift, E/button boost.',
-        gp: '3-stage 3D championship vs AI karts across Grand Prix Speedway, Night Circuit, and 4D Hyper Canyon.',
+        free: 'Drives straight on its own line — hold Shift + Left/Right to turn & drift, W/↑ gas, E/button boost.',
+        gp: '3-stage 3D championship vs AI karts across Grand Prix Speedway, Midnight 3D Circuit, and 4D Hyper Canyon.',
         friends: 'Share a room code and race big 3D karts on the circuit.',
         time: 'Beat the clock across 3 massive 3D laps — faster runs award extra bonus points.'
       };
 
-      // Massive 3D circuit tracks (3rd stage features a 4D tesseract/hyper-rift visual twist)
       const GP_TRACKS = [
         {
           name: 'Grand Prix Speedway',
@@ -693,6 +689,10 @@
       let driftCharge = 0;
       let driftDir = 0;
 
+      // Massive floor-only ribbon trail points along the road surface
+      const MAX_FLOOR_TRAIL_POINTS = 260;
+      let floorTrailPoints = []; // array of { pos: THREE.Vector3, right: THREE.Vector3, up: THREE.Vector3 }
+
       const keys = {
         left: false,
         right: false,
@@ -734,8 +734,7 @@
       const boostMeterFill = document.getElementById('boostMeterFill');
       const boostPctLabel = document.getElementById('boostPctLabel');
 
-      // Three.js scene setup
-      let scene, camera, renderer, trackGroup, hyper4DGroup, groundMesh;
+      let scene, camera, renderer, trackGroup, hyper4DGroup, groundMesh, floorTrailMesh;
       let racers = [];
       let totalTrackLength = 1800;
       const boostPadFractions = [0.14, 0.34, 0.56, 0.78];
@@ -744,7 +743,6 @@
         return GP_TRACKS[selectedMode === 'gp' ? gpStage % GP_TRACKS.length : 0];
       }
 
-      // 3D closed-loop centerline point for fraction u in [0, 1)
       function getTrackCenter(u, track) {
         const theta = u * Math.PI * 2;
         const rMod = 1 + 0.22 * Math.sin(theta * track.waveFreq) + 0.1 * Math.cos(theta * 2 - 0.6);
@@ -807,6 +805,18 @@
         hyper4DGroup = new THREE.Group();
         scene.add(hyper4DGroup);
 
+        // Massive floor-only ribbon mesh hugging the road surface
+        const trailGeo = new THREE.BufferGeometry();
+        const trailMat = new THREE.MeshBasicMaterial({
+          color: 0x38bdf8,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.72
+        });
+        floorTrailMesh = new THREE.Mesh(trailGeo, trailMat);
+        floorTrailMesh.frustumCulled = false;
+        scene.add(floorTrailMesh);
+
         window.addEventListener('resize', () => {
           if (!renderer || !camera) return;
           const nw = viewportWrap.clientWidth || 980;
@@ -831,7 +841,6 @@
         scene.background = new THREE.Color(track.skyColor);
         scene.fog = new THREE.FogExp2(track.fogColor, 0.00135);
 
-        // Large ground plane
         const groundGeo = new THREE.PlaneGeometry(2400, 2400);
         const groundMat = new THREE.MeshStandardMaterial({ color: track.groundColor, roughness: 0.95 });
         groundMesh = new THREE.Mesh(groundGeo, groundMat);
@@ -839,7 +848,6 @@
         groundMesh.position.y = -32;
         trackGroup.add(groundMesh);
 
-        // Build road & red/white kerbs along segments
         const segs = 280;
         const halfW = track.roadWidth * 0.5;
         const kerbHalfW = halfW + 2.4;
@@ -894,7 +902,6 @@
             });
           });
 
-          // Roadside posts every 8 segments
           if (i % 8 === 0) {
             const postGeo = new THREE.BoxGeometry(0.9, 6.5, 0.9);
             const postMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc });
@@ -919,7 +926,6 @@
         kerbGeo.computeVertexNormals();
         trackGroup.add(new THREE.Mesh(kerbGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: THREE.DoubleSide })));
 
-        // Start / Finish Gantry Arch at u = 0
         const sf = getTrackFrame(0, track);
         const archGroup = new THREE.Group();
         archGroup.position.copy(sf.pos);
@@ -947,7 +953,6 @@
         archGroup.add(leftPillar, rightPillar, bannerMesh);
         trackGroup.add(archGroup);
 
-        // 3D Boost Pads
         const padGeo = new THREE.BoxGeometry(5.5, 0.22, 8);
         const padMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 0.8 });
         boostPadFractions.forEach((frac) => {
@@ -959,7 +964,6 @@
           trackGroup.add(pad);
         });
 
-        // Optional 4D hyper-tesseract / wireframe rings on stage 3
         if (track.is4D) {
           const outerBox = new THREE.Mesh(
             new THREE.BoxGeometry(190, 190, 190),
@@ -977,7 +981,6 @@
         totalTrackLength = computeTotalTrackLength(track);
       }
 
-      // Build a chunky 3D go-kart mesh (wheels, sidepods, nose cone, driver helmet)
       function createKartMesh(colorHex) {
         const g = new THREE.Group();
 
@@ -1059,6 +1062,7 @@
         isDrifting = false;
         driftCharge = 0;
         driftDir = 0;
+        player.yawOffset = 0;
       }
 
       function updateBoostHud() {
@@ -1067,9 +1071,81 @@
         boostPctLabel.textContent = isDrifting ? `DRIFT ${Math.round(driftCharge)}%` : `${pct}%`;
       }
 
+      // Record a floor-hugging sample right on the road surface behind the player's kart
+      function recordFloorTrail(player, track) {
+        const halfW = track.roadWidth * 0.5;
+        const f = getTrackFrame(((player.lapPos % 1) + 1) % 1, track);
+        // Slightly behind rear of kart so it lays cleanly on the floor
+        const floorPos = f.pos
+          .clone()
+          .addScaledVector(f.right, player.lane * halfW)
+          .addScaledVector(f.tangent, -2.6)
+          .addScaledVector(f.up, 0.14);
+
+        const prev = floorTrailPoints[floorTrailPoints.length - 1];
+        if (!prev || prev.pos.distanceTo(floorPos) > 1.2) {
+          floorTrailPoints.push({
+            pos: floorPos,
+            right: f.right.clone(),
+            up: f.up.clone()
+          });
+          if (floorTrailPoints.length > MAX_FLOOR_TRAIL_POINTS) {
+            floorTrailPoints.shift();
+          }
+        }
+      }
+
+      // Rebuild the massive floor-only trail ribbon geometry
+      function rebuildFloorTrailGeometry() {
+        if (!floorTrailMesh) return;
+        const spec = CAR_SPECS[selectedCarKey];
+        floorTrailMesh.material.color.setHex(boostActiveTimer > 0 ? 0xfbbf24 : spec.color);
+
+        if (floorTrailPoints.length < 2) {
+          floorTrailMesh.geometry.setAttribute('position', new THREE.Float32BufferAttribute([], 3));
+          return;
+        }
+
+        const verts = [];
+        const baseHalfTrailW = 2.55; // wide, massive floor ribbon
+
+        for (let i = 0; i < floorTrailPoints.length - 1; i++) {
+          const a = floorTrailPoints[i];
+          const b = floorTrailPoints[i + 1];
+
+          const tA = (i + 1) / floorTrailPoints.length;
+          const tB = (i + 2) / floorTrailPoints.length;
+
+          const wA = baseHalfTrailW * (0.35 + 0.65 * tA);
+          const wB = baseHalfTrailW * (0.35 + 0.65 * tB);
+
+          const aL = a.pos.clone().addScaledVector(a.right, -wA);
+          const aR = a.pos.clone().addScaledVector(a.right, wA);
+          const bL = b.pos.clone().addScaledVector(b.right, -wB);
+          const bR = b.pos.clone().addScaledVector(b.right, wB);
+
+          verts.push(
+            aL.x, aL.y, aL.z,
+            aR.x, aR.y, aR.z,
+            bR.x, bR.y, bR.z,
+
+            aL.x, aL.y, aL.z,
+            bR.x, bR.y, bR.z,
+            bL.x, bL.y, bL.z
+          );
+        }
+
+        floorTrailMesh.geometry.dispose();
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+        geo.computeVertexNormals();
+        floorTrailMesh.geometry = geo;
+      }
+
       function createRacers() {
         clearKartMeshes();
         tagOverlay.innerHTML = '';
+        floorTrailPoints = [];
 
         const spec = CAR_SPECS[selectedCarKey];
         const playerName = document.getElementById('racerNameInput').value.trim() || 'Racer 1';
@@ -1082,7 +1158,7 @@
             maxSpeed: spec.maxSpeed,
             accel: spec.accel,
             brake: spec.brake,
-            turnRate: spec.turnRate,
+            driftTurnRate: spec.driftTurnRate,
             lane: -0.22,
             speed: 0,
             lap: 1,
@@ -1114,7 +1190,7 @@
               maxSpeed: r.pace,
               accel: 0.028,
               brake: 0.035,
-              turnRate: 0.035,
+              driftTurnRate: 0.04,
               lane: r.lane,
               speed: 0,
               lap: 1,
@@ -1154,6 +1230,7 @@
             r.mesh.position.copy(worldPos);
             const baseMat = new THREE.Matrix4().makeBasis(f.right, f.up, f.tangent);
             const qBase = new THREE.Quaternion().setFromRotationMatrix(baseMat);
+            // Player only has non-zero yawOffset while drifting; otherwise 0 (pointed straight)
             const qYaw = new THREE.Quaternion().setFromAxisAngle(f.up, r.yawOffset);
             r.mesh.quaternion.copy(qBase).multiply(qYaw);
           }
@@ -1173,26 +1250,27 @@
           }
         });
 
-        // Position 3D chase camera behind and slightly above the player's kart
+        rebuildFloorTrailGeometry();
+
         const player = racers.find((r) => r.isPlayer);
         if (player && camera) {
           const pf = getTrackFrame(((player.lapPos % 1) + 1) % 1, track);
           const pWorld = pf.pos.clone().addScaledVector(pf.right, player.lane * halfW);
 
-          const backDist = boostActiveTimer > 0 ? 15.5 : 13.5;
-          const camHeight = isDrifting ? 6.2 : 5.6;
+          const backDist = boostActiveTimer > 0 ? 16.5 : 14.5;
+          const camHeight = isDrifting ? 6.4 : 5.8;
 
           const desiredCamPos = pWorld
             .clone()
             .addScaledVector(pf.tangent, -backDist)
             .addScaledVector(pf.up, camHeight)
-            .addScaledVector(pf.right, -player.yawOffset * 6);
+            .addScaledVector(pf.right, -player.yawOffset * 5);
 
           camera.position.lerp(desiredCamPos, 0.25);
 
           const lookTarget = pWorld
             .clone()
-            .addScaledVector(pf.tangent, 16)
+            .addScaledVector(pf.tangent, 18)
             .addScaledVector(pf.up, 2.2);
           camera.lookAt(lookTarget);
 
@@ -1294,30 +1372,29 @@
           if (r.finished) return;
 
           if (r.isPlayer) {
-            // Pure player steering: A/D or Left/Right
             const steer = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
-            const moving = Math.abs(r.speed) > 0.08;
+            const moving = Math.abs(r.speed) > 0.06;
             const revSign = r.speed < -0.02 ? -1 : 1;
 
+            // ONLY turn or change direction when drifting (Shift held)
             if (keys.drift && moving) {
               if (!isDrifting && steer !== 0) {
                 isDrifting = true;
                 driftDir = steer;
               }
               if (isDrifting) {
+                const activeSteer = steer !== 0 ? steer : driftDir;
+                if (steer !== 0) driftDir = steer;
                 driftCharge = Math.min(100, driftCharge + spec.driftChargeRate);
-                const driftDelta = (steer * 0.65 + driftDir * 0.75) * (r.turnRate + spec.driftTurnBonus) * revSign;
-                r.lane += driftDelta;
-                r.yawOffset += ((driftDir * 0.45 + steer * 0.15) - r.yawOffset) * 0.22;
+                r.lane += activeSteer * spec.driftTurnRate * revSign;
+                r.yawOffset += ((driftDir * 0.48) - r.yawOffset) * 0.24;
               }
             } else {
               if (isDrifting) {
                 releaseDriftBoost();
               }
-              if (moving) {
-                r.lane += steer * r.turnRate * revSign;
-              }
-              r.yawOffset += ((steer * 0.18) - r.yawOffset) * 0.2;
+              // Keep car straight the whole time when not drifting
+              r.yawOffset = 0;
             }
 
             const onGrass = Math.abs(r.lane) > 0.96;
@@ -1338,10 +1415,13 @@
               if (Math.abs(r.speed) < 0.008) r.speed = 0;
             }
 
-            if (r.lane < -1.2) r.lane = -1.2;
-            if (r.lane > 1.2) r.lane = 1.2;
+            if (r.lane < -1.18) r.lane = -1.18;
+            if (r.lane > 1.18) r.lane = 1.18;
+
+            if (moving) {
+              recordFloorTrail(r, track);
+            }
           } else {
-            // AI bot karts race around the 3D circuit
             const targetBotSpeed = r.maxSpeed;
             if (r.speed < targetBotSpeed) r.speed = Math.min(targetBotSpeed, r.speed + r.accel);
             else r.speed = Math.max(targetBotSpeed, r.speed - r.brake * 0.5);
@@ -1352,7 +1432,6 @@
             r.yawOffset += (laneDiff * 0.35 - r.yawOffset) * 0.15;
           }
 
-          // 3D boost pads
           boostPadFractions.forEach((bp) => {
             const diff = Math.abs(r.lapPos - bp);
             if (diff < 0.009 && Math.abs(r.lane) < 0.32) {
@@ -1497,7 +1576,7 @@
         cancelAnimationFrame(animFrame);
         document.getElementById('raceScreen').classList.remove('active');
         document.getElementById('garageScreen').classList.remove('hidden');
-        raceSub.textContent = '3 laps to win • True 3D + 4D Rift • Manual Steering • Shift Drift • Boost Button';
+        raceSub.textContent = '3 laps to win • Straight Drive • Shift-Only Turn/Drift • Massive Floor Trail';
       }
 
       document.getElementById('boostBtn').addEventListener('click', triggerBoost);
