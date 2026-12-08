@@ -415,7 +415,7 @@
     <div class="topbar">
       <div>
         <h1>Circuit Rush 3D</h1>
-        <p id="raceSub">3 laps to win • Straight Drive • Shift-Only Turn/Drift • Massive Floor Trail</p>
+        <p id="raceSub">3 laps to win • Dead-Flat Giant Strip • Straight Drive • Shift-Only Turn/Drift</p>
       </div>
       <div class="pills">
         <span class="pill accent" id="lapPill">Lap: 1/3</span>
@@ -442,12 +442,12 @@
           </div>
 
           <div class="stat-line" id="modeDescText" style="margin-top:10px;">
-            Drives straight on its own line — hold Shift + Left/Right to turn & drift, W/↑ gas, E/button boost.
+            Drives dead straight on a flat mega-strip — hold Shift + Left/Right to turn &amp; drift, W/↑ gas, E/button boost.
           </div>
 
           <div id="gpInfoBox" class="hidden" style="margin-top:12px;">
             <div class="stat-line">
-              Grand Prix Race <strong id="gpStageLabel">1 of 3</strong> vs 3D AI Karts • Series Pts: <strong id="gpSeriesPts">0</strong>
+              Grand Prix Race <strong id="gpStageLabel">1 of 3</strong> vs AI Karts • Series Pts: <strong id="gpSeriesPts">0</strong>
             </div>
           </div>
 
@@ -472,7 +472,7 @@
         </div>
 
         <div class="box">
-          <h2>2. Choose Your 3D Kart</h2>
+          <h2>2. Choose Your Kart</h2>
 
           <div class="car-card active" data-car="apex">
             <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -480,7 +480,7 @@
               <span class="pill gold" style="padding:3px 8px;font-size:11px;">Top Speed</span>
             </div>
             <div class="stat-line">Speed: ★★★★★ • Drift/Turns: ★★★☆☆</div>
-            <div class="stat-line">Blistering straight-line top speed with heavy boost.</div>
+            <div class="stat-line">Highest straight-line speed on the giant flat strip with heavy boost.</div>
           </div>
 
           <div class="car-card" data-car="drift">
@@ -489,7 +489,7 @@
               <span class="pill accent" style="padding:3px 8px;font-size:11px;">Drift King</span>
             </div>
             <div class="stat-line">Speed: ★★★☆☆ • Drift/Turns: ★★★★★</div>
-            <div class="stat-line">Fastest Shift-drift carve, sharp direction shift, and quick mini-boost exits.</div>
+            <div class="stat-line">Fastest Shift-drift lane shifts and quick mini-boost exits.</div>
           </div>
 
           <div class="car-card" data-car="balanced">
@@ -498,12 +498,12 @@
               <span class="pill good" style="padding:3px 8px;font-size:11px;">All-Round</span>
             </div>
             <div class="stat-line">Speed: ★★★★☆ • Drift/Turns: ★★★★☆</div>
-            <div class="stat-line">Balanced straight speed and smooth Shift-drift control.</div>
+            <div class="stat-line">Even straight speed and smooth Shift-drift control.</div>
           </div>
 
           <div style="margin-top:16px;">
             <button class="btn primary" id="startRaceBtn" type="button" style="width:100%;padding:12px;">
-              Start 3-Lap 3D Race
+              Start 3-Lap Race
             </button>
           </div>
         </div>
@@ -590,84 +590,67 @@
         apex: {
           name: 'Apex GT',
           color: 0xef4444,
-          cssColor: '#ef4444',
-          maxSpeed: 1.55,
-          accel: 0.032,
-          brake: 0.042,
-          driftTurnRate: 0.046,
-          driftChargeRate: 1.15,
-          boostPower: 0.58
+          maxSpeed: 2.8,
+          accel: 0.055,
+          brake: 0.07,
+          driftLaneRate: 0.045,
+          driftChargeRate: 1.2,
+          boostPower: 1.1
         },
         drift: {
           name: 'Drift Pro',
           color: 0x38bdf8,
-          cssColor: '#38bdf8',
-          maxSpeed: 1.35,
-          accel: 0.034,
-          brake: 0.042,
-          driftTurnRate: 0.068,
-          driftChargeRate: 1.65,
-          boostPower: 0.52
+          maxSpeed: 2.35,
+          accel: 0.058,
+          brake: 0.07,
+          driftLaneRate: 0.068,
+          driftChargeRate: 1.7,
+          boostPower: 0.95
         },
         balanced: {
           name: 'Balanced X',
           color: 0x22c55e,
-          cssColor: '#22c55e',
-          maxSpeed: 1.45,
-          accel: 0.033,
-          brake: 0.042,
-          driftTurnRate: 0.056,
-          driftChargeRate: 1.35,
-          boostPower: 0.55
+          maxSpeed: 2.6,
+          accel: 0.056,
+          brake: 0.07,
+          driftLaneRate: 0.056,
+          driftChargeRate: 1.4,
+          boostPower: 1.05
         }
       };
 
       const MODE_INFO = {
-        free: 'Drives straight on its own line — hold Shift + Left/Right to turn & drift, W/↑ gas, E/button boost.',
-        gp: '3-stage 3D championship vs AI karts across Grand Prix Speedway, Midnight 3D Circuit, and 4D Hyper Canyon.',
-        friends: 'Share a room code and race big 3D karts on the circuit.',
-        time: 'Beat the clock across 3 massive 3D laps — faster runs award extra bonus points.'
+        free: 'Drives dead straight on a flat mega-strip — hold Shift + Left/Right to turn & drift, W/↑ gas, E/button boost.',
+        gp: '3-stage championship vs AI karts down the giant flat strip.',
+        friends: 'Share a room code and race karts on the giant flat strip.',
+        time: 'Beat the clock across 3 massive flat laps — faster runs award extra bonus points.'
       };
 
+      // Dead-flat giant straight strip running from z = 0 down to z = -lapLength
       const GP_TRACKS = [
         {
-          name: 'Grand Prix Speedway',
-          skyColor: 0x0b1736,
-          fogColor: 0x0b1736,
+          name: 'Flat Mega Strip I',
+          skyColor: 0x091329,
+          fogColor: 0x091329,
           groundColor: 0x134e2a,
-          roadWidth: 28,
-          scaleX: 290,
-          scaleZ: 220,
-          waveAmp: 46,
-          waveFreq: 3,
-          hillAmp: 14,
-          is4D: false
+          roadWidth: 46,
+          lapLength: 4200
         },
         {
-          name: 'Midnight 3D Circuit',
-          skyColor: 0x080b1f,
-          fogColor: 0x080b1f,
+          name: 'Flat Mega Strip II',
+          skyColor: 0x070a1c,
+          fogColor: 0x070a1c,
           groundColor: 0x162038,
-          roadWidth: 27,
-          scaleX: 330,
-          scaleZ: 250,
-          waveAmp: 58,
-          waveFreq: 4,
-          hillAmp: 20,
-          is4D: false
+          roadWidth: 46,
+          lapLength: 4800
         },
         {
-          name: '4D Hyper Canyon',
-          skyColor: 0x17092b,
-          fogColor: 0x17092b,
-          groundColor: 0x2b153d,
-          roadWidth: 28,
-          scaleX: 360,
-          scaleZ: 275,
-          waveAmp: 66,
-          waveFreq: 5,
-          hillAmp: 24,
-          is4D: true
+          name: 'Flat Mega Strip III',
+          skyColor: 0x120b24,
+          fogColor: 0x120b24,
+          groundColor: 0x261736,
+          roadWidth: 48,
+          lapLength: 5400
         }
       ];
 
@@ -689,9 +672,9 @@
       let driftCharge = 0;
       let driftDir = 0;
 
-      // Massive floor-only ribbon trail points along the road surface
-      const MAX_FLOOR_TRAIL_POINTS = 260;
-      let floorTrailPoints = []; // array of { pos: THREE.Vector3, right: THREE.Vector3, up: THREE.Vector3 }
+      // Floor-only ribbon trail points along y = 0.14
+      const MAX_FLOOR_TRAIL_POINTS = 280;
+      let floorTrailPoints = [];
 
       const keys = {
         left: false,
@@ -734,48 +717,21 @@
       const boostMeterFill = document.getElementById('boostMeterFill');
       const boostPctLabel = document.getElementById('boostPctLabel');
 
-      let scene, camera, renderer, trackGroup, hyper4DGroup, groundMesh, floorTrailMesh;
+      let scene, camera, renderer, trackGroup, groundMesh, floorTrailMesh;
       let racers = [];
-      let totalTrackLength = 1800;
-      const boostPadFractions = [0.14, 0.34, 0.56, 0.78];
+      const boostPadFractions = [0.15, 0.35, 0.55, 0.75, 0.9];
 
       function currentTrack() {
         return GP_TRACKS[selectedMode === 'gp' ? gpStage % GP_TRACKS.length : 0];
       }
 
-      function getTrackCenter(u, track) {
-        const theta = u * Math.PI * 2;
-        const rMod = 1 + 0.22 * Math.sin(theta * track.waveFreq) + 0.1 * Math.cos(theta * 2 - 0.6);
-        const x = Math.cos(theta) * track.scaleX * rMod;
-        const z = Math.sin(theta) * track.scaleZ * rMod;
-        const y = Math.sin(theta * 3) * track.hillAmp + Math.cos(theta * 5) * (track.hillAmp * 0.45);
+      // Dead-flat straight strip: x = lane * halfW, y = 0, z = -u * lapLength
+      function getStripWorldPos(u, lane, track) {
+        const halfW = track.roadWidth * 0.5;
+        const x = lane * halfW;
+        const y = 0;
+        const z = -u * track.lapLength;
         return new THREE.Vector3(x, y, z);
-      }
-
-      function getTrackFrame(u, track) {
-        const eps = 0.0015;
-        const pPrev = getTrackCenter((u - eps + 1) % 1, track);
-        const pCurr = getTrackCenter(((u % 1) + 1) % 1, track);
-        const pNext = getTrackCenter((u + eps) % 1, track);
-
-        const tangent = new THREE.Vector3().subVectors(pNext, pPrev).normalize();
-        const worldUp = new THREE.Vector3(0, 1, 0);
-        const right = new THREE.Vector3().crossVectors(tangent, worldUp).normalize();
-        const up = new THREE.Vector3().crossVectors(right, tangent).normalize();
-
-        return { pos: pCurr, tangent, right, up };
-      }
-
-      function computeTotalTrackLength(track) {
-        const samples = 240;
-        let len = 0;
-        let prev = getTrackCenter(0, track);
-        for (let i = 1; i <= samples; i++) {
-          const curr = getTrackCenter(i / samples, track);
-          len += prev.distanceTo(curr);
-          prev = curr;
-        }
-        return Math.max(400, len);
       }
 
       function initThree() {
@@ -784,7 +740,7 @@
         const h = viewportWrap.clientHeight || 500;
 
         scene = new THREE.Scene();
-        camera = new THREE.PerspectiveCamera(68, w / h, 0.5, 1600);
+        camera = new THREE.PerspectiveCamera(68, w / h, 0.5, 3200);
 
         renderer = new THREE.WebGLRenderer({ antialias: true });
         renderer.setSize(w, h);
@@ -792,26 +748,22 @@
         threeHost.innerHTML = '';
         threeHost.appendChild(renderer.domElement);
 
-        const hemi = new THREE.HemisphereLight(0xffffff, 0x1e293b, 1.15);
+        const hemi = new THREE.HemisphereLight(0xffffff, 0x1e293b, 1.2);
         scene.add(hemi);
 
         const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
-        dirLight.position.set(160, 260, 120);
+        dirLight.position.set(180, 320, 140);
         scene.add(dirLight);
 
         trackGroup = new THREE.Group();
         scene.add(trackGroup);
 
-        hyper4DGroup = new THREE.Group();
-        scene.add(hyper4DGroup);
-
-        // Massive floor-only ribbon mesh hugging the road surface
         const trailGeo = new THREE.BufferGeometry();
         const trailMat = new THREE.MeshBasicMaterial({
           color: 0x38bdf8,
           side: THREE.DoubleSide,
           transparent: true,
-          opacity: 0.72
+          opacity: 0.78
         });
         floorTrailMesh = new THREE.Mesh(trailGeo, trailMat);
         floorTrailMesh.frustumCulled = false;
@@ -827,158 +779,101 @@
         });
       }
 
-      function build3DTrack() {
+      function buildFlatMegaStrip() {
         if (!scene || !trackGroup) return;
         while (trackGroup.children.length > 0) {
-          const child = trackGroup.children[0];
-          trackGroup.remove(child);
-        }
-        while (hyper4DGroup.children.length > 0) {
-          hyper4DGroup.remove(hyper4DGroup.children[0]);
+          trackGroup.remove(trackGroup.children[0]);
         }
 
         const track = currentTrack();
-        scene.background = new THREE.Color(track.skyColor);
-        scene.fog = new THREE.FogExp2(track.fogColor, 0.00135);
+        const len = track.lapLength;
+        const halfW = track.roadWidth * 0.5;
 
-        const groundGeo = new THREE.PlaneGeometry(2400, 2400);
+        scene.background = new THREE.Color(track.skyColor);
+        scene.fog = new THREE.FogExp2(track.fogColor, 0.00042);
+
+        // Giant flat ground plane at y = -0.05
+        const groundGeo = new THREE.PlaneGeometry(7000, 14000);
         const groundMat = new THREE.MeshStandardMaterial({ color: track.groundColor, roughness: 0.95 });
         groundMesh = new THREE.Mesh(groundGeo, groundMat);
         groundMesh.rotation.x = -Math.PI / 2;
-        groundMesh.position.y = -32;
+        groundMesh.position.set(0, -0.05, -len * 0.5);
         trackGroup.add(groundMesh);
 
-        const segs = 280;
-        const halfW = track.roadWidth * 0.5;
-        const kerbHalfW = halfW + 2.4;
+        // Flat road strip along Z from 0 to -len at y = 0
+        const roadGeo = new THREE.PlaneGeometry(track.roadWidth, len);
+        const roadMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 });
+        const roadMesh = new THREE.Mesh(roadGeo, roadMat);
+        roadMesh.rotation.x = -Math.PI / 2;
+        roadMesh.position.set(0, 0, -len * 0.5);
+        trackGroup.add(roadMesh);
 
-        const roadVerts = [];
-        const roadColors = [];
-        const kerbVerts = [];
-        const kerbColors = [];
+        // Left & right flat edge lines
+        const edgeGeo = new THREE.PlaneGeometry(1.6, len);
+        const edgeMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+        const leftEdge = new THREE.Mesh(edgeGeo, edgeMat);
+        leftEdge.rotation.x = -Math.PI / 2;
+        leftEdge.position.set(-halfW, 0.02, -len * 0.5);
+        const rightEdge = new THREE.Mesh(edgeGeo, edgeMat);
+        rightEdge.rotation.x = -Math.PI / 2;
+        rightEdge.position.set(halfW, 0.02, -len * 0.5);
+        trackGroup.add(leftEdge, rightEdge);
 
-        const colAsphaltA = new THREE.Color(0x334155);
-        const colAsphaltB = new THREE.Color(0x3f4f66);
-        const colKerbRed = new THREE.Color(0xef4444);
-        const colKerbWhite = new THREE.Color(0xf8fafc);
+        // Center dashed stripes & distance posts every 120 units
+        const dashGeo = new THREE.PlaneGeometry(0.9, 22);
+        const dashMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+        const postGeo = new THREE.BoxGeometry(1.4, 9, 1.4);
+        const postMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc });
 
-        for (let i = 0; i < segs; i++) {
-          const u1 = i / segs;
-          const u2 = (i + 1) / segs;
-          const f1 = getTrackFrame(u1, track);
-          const f2 = getTrackFrame(u2, track);
+        for (let z = 0; z >= -len; z -= 120) {
+          const dash = new THREE.Mesh(dashGeo, dashMat);
+          dash.rotation.x = -Math.PI / 2;
+          dash.position.set(0, 0.02, z - 30);
+          trackGroup.add(dash);
 
-          const rL1 = f1.pos.clone().addScaledVector(f1.right, -halfW);
-          const rR1 = f1.pos.clone().addScaledVector(f1.right, halfW);
-          const rL2 = f2.pos.clone().addScaledVector(f2.right, -halfW);
-          const rR2 = f2.pos.clone().addScaledVector(f2.right, halfW);
-
-          const cRoad = (i % 2 === 0) ? colAsphaltA : colAsphaltB;
-          const tris = [
-            [rL1, rR1, rR2],
-            [rL1, rR2, rL2]
-          ];
-          tris.forEach((tri) => {
-            tri.forEach((v) => {
-              roadVerts.push(v.x, v.y + 0.05, v.z);
-              roadColors.push(cRoad.r, cRoad.g, cRoad.b);
-            });
+          [-1, 1].forEach((side) => {
+            const post = new THREE.Mesh(postGeo, postMat);
+            post.position.set(side * (halfW + 4.5), 4.5, z);
+            trackGroup.add(post);
           });
-
-          const kL1 = f1.pos.clone().addScaledVector(f1.right, -kerbHalfW);
-          const kR1 = f1.pos.clone().addScaledVector(f1.right, kerbHalfW);
-          const kL2 = f2.pos.clone().addScaledVector(f2.right, -kerbHalfW);
-          const kR2 = f2.pos.clone().addScaledVector(f2.right, kerbHalfW);
-
-          const cKerb = (i % 4 < 2) ? colKerbRed : colKerbWhite;
-          const kTris = [
-            [kL1, rL1, rL2], [kL1, rL2, kL2],
-            [rR1, kR1, kR2], [rR1, kR2, rR2]
-          ];
-          kTris.forEach((tri) => {
-            tri.forEach((v) => {
-              kerbVerts.push(v.x, v.y + 0.02, v.z);
-              kerbColors.push(cKerb.r, cKerb.g, cKerb.b);
-            });
-          });
-
-          if (i % 8 === 0) {
-            const postGeo = new THREE.BoxGeometry(0.9, 6.5, 0.9);
-            const postMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc });
-            [-1, 1].forEach((side) => {
-              const post = new THREE.Mesh(postGeo, postMat);
-              const pPos = f1.pos.clone().addScaledVector(f1.right, side * (kerbHalfW + 1.8));
-              post.position.set(pPos.x, pPos.y + 3.2, pPos.z);
-              trackGroup.add(post);
-            });
-          }
         }
 
-        const roadGeo = new THREE.BufferGeometry();
-        roadGeo.setAttribute('position', new THREE.Float32BufferAttribute(roadVerts, 3));
-        roadGeo.setAttribute('color', new THREE.Float32BufferAttribute(roadColors, 3));
-        roadGeo.computeVertexNormals();
-        trackGroup.add(new THREE.Mesh(roadGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, side: THREE.DoubleSide })));
+        // Start & Finish gantry arches at z = 0 and z = -len
+        [0, -len].forEach((zPos, idx) => {
+          const arch = new THREE.Group();
+          arch.position.set(0, 0, zPos);
 
-        const kerbGeo = new THREE.BufferGeometry();
-        kerbGeo.setAttribute('position', new THREE.Float32BufferAttribute(kerbVerts, 3));
-        kerbGeo.setAttribute('color', new THREE.Float32BufferAttribute(kerbColors, 3));
-        kerbGeo.computeVertexNormals();
-        trackGroup.add(new THREE.Mesh(kerbGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: THREE.DoubleSide })));
+          const strip = new THREE.Mesh(
+            new THREE.BoxGeometry(track.roadWidth, 0.25, 5),
+            new THREE.MeshStandardMaterial({ color: idx === 0 ? 0xfbbf24 : 0x22c55e, emissive: 0x332200 })
+          );
+          strip.position.y = 0.12;
 
-        const sf = getTrackFrame(0, track);
-        const archGroup = new THREE.Group();
-        archGroup.position.copy(sf.pos);
+          const pGeo = new THREE.BoxGeometry(2.2, 18, 2.2);
+          const pMat = new THREE.MeshStandardMaterial({ color: 0xef4444 });
+          const pL = new THREE.Mesh(pGeo, pMat);
+          pL.position.set(-halfW - 1.5, 9, 0);
+          const pR = new THREE.Mesh(pGeo, pMat);
+          pR.position.set(halfW + 1.5, 9, 0);
 
-        const stripGeo = new THREE.BoxGeometry(track.roadWidth, 0.25, 3.6);
-        const stripMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0x664400 });
-        const stripMesh = new THREE.Mesh(stripGeo, stripMat);
-        stripMesh.position.y = 0.14;
-        archGroup.add(stripMesh);
+          const banner = new THREE.Mesh(
+            new THREE.BoxGeometry(track.roadWidth + 5.2, 3.6, 2.4),
+            new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x1e293b })
+          );
+          banner.position.set(0, 18, 0);
 
-        const pillarGeo = new THREE.BoxGeometry(1.6, 15, 1.6);
-        const pillarMat = new THREE.MeshStandardMaterial({ color: 0xef4444 });
-        const leftPillar = new THREE.Mesh(pillarGeo, pillarMat);
-        leftPillar.position.set(-halfW - 1.5, 7.5, 0);
-        const rightPillar = new THREE.Mesh(pillarGeo, pillarMat);
-        rightPillar.position.set(halfW + 1.5, 7.5, 0);
-
-        const bannerGeo = new THREE.BoxGeometry(track.roadWidth + 4.6, 3.2, 2.0);
-        const bannerMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x1e293b });
-        const bannerMesh = new THREE.Mesh(bannerGeo, bannerMat);
-        bannerMesh.position.set(0, 15.2, 0);
-
-        const rotMat = new THREE.Matrix4().makeBasis(sf.right, sf.up, sf.tangent);
-        archGroup.quaternion.setFromRotationMatrix(rotMat);
-        archGroup.add(leftPillar, rightPillar, bannerMesh);
-        trackGroup.add(archGroup);
-
-        const padGeo = new THREE.BoxGeometry(5.5, 0.22, 8);
-        const padMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 0.8 });
-        boostPadFractions.forEach((frac) => {
-          const pf = getTrackFrame(frac, track);
-          const pad = new THREE.Mesh(padGeo, padMat);
-          pad.position.copy(pf.pos).addScaledVector(pf.up, 0.15);
-          const m = new THREE.Matrix4().makeBasis(pf.right, pf.up, pf.tangent);
-          pad.quaternion.setFromRotationMatrix(m);
-          trackGroup.add(pad);
+          arch.add(strip, pL, pR, banner);
+          trackGroup.add(arch);
         });
 
-        if (track.is4D) {
-          const outerBox = new THREE.Mesh(
-            new THREE.BoxGeometry(190, 190, 190),
-            new THREE.MeshBasicMaterial({ color: 0xc084fc, wireframe: true, transparent: true, opacity: 0.35 })
-          );
-          outerBox.position.set(0, 95, 0);
-          const innerBox = new THREE.Mesh(
-            new THREE.BoxGeometry(105, 105, 105),
-            new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.45 })
-          );
-          innerBox.position.set(0, 95, 0);
-          hyper4DGroup.add(outerBox, innerBox);
-        }
-
-        totalTrackLength = computeTotalTrackLength(track);
+        // Boost pads on the flat road
+        const padGeo = new THREE.BoxGeometry(7, 0.2, 14);
+        const padMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 0.85 });
+        boostPadFractions.forEach((frac) => {
+          const pad = new THREE.Mesh(padGeo, padMat);
+          pad.position.set(0, 0.12, -frac * len);
+          trackGroup.add(pad);
+        });
       }
 
       function createKartMesh(colorHex) {
@@ -1042,7 +937,7 @@
           boostActiveTimer = Math.max(boostActiveTimer, 30);
           const player = racers.find((r) => r.isPlayer);
           if (player) {
-            player.speed = Math.min(spec.maxSpeed + spec.boostPower, Math.max(player.speed + 0.42, 0.95));
+            player.speed = Math.min(spec.maxSpeed + spec.boostPower, Math.max(player.speed + 0.75, 1.6));
           }
           updateBoostHud();
         }
@@ -1051,13 +946,13 @@
       function releaseDriftBoost() {
         const player = racers.find((r) => r.isPlayer);
         if (!player) return;
-        if (driftCharge >= 28) {
+        if (driftCharge >= 25) {
           const spec = CAR_SPECS[selectedCarKey];
-          const bonusSpeed = driftCharge >= 70 ? 0.45 : 0.28;
+          const bonusSpeed = driftCharge >= 65 ? 0.85 : 0.5;
           player.speed = Math.min(spec.maxSpeed + spec.boostPower, player.speed + bonusSpeed);
           boostEnergy = Math.min(100, boostEnergy + driftCharge * 0.28);
-          totalPoints += driftCharge >= 70 ? 30 : 15;
-          boostActiveTimer = Math.max(boostActiveTimer, driftCharge >= 70 ? 24 : 15);
+          totalPoints += driftCharge >= 65 ? 30 : 15;
+          boostActiveTimer = Math.max(boostActiveTimer, driftCharge >= 65 ? 24 : 15);
         }
         isDrifting = false;
         driftCharge = 0;
@@ -1071,31 +966,21 @@
         boostPctLabel.textContent = isDrifting ? `DRIFT ${Math.round(driftCharge)}%` : `${pct}%`;
       }
 
-      // Record a floor-hugging sample right on the road surface behind the player's kart
+      // Record massive floor-only trail along y = 0.14
       function recordFloorTrail(player, track) {
-        const halfW = track.roadWidth * 0.5;
-        const f = getTrackFrame(((player.lapPos % 1) + 1) % 1, track);
-        // Slightly behind rear of kart so it lays cleanly on the floor
-        const floorPos = f.pos
-          .clone()
-          .addScaledVector(f.right, player.lane * halfW)
-          .addScaledVector(f.tangent, -2.6)
-          .addScaledVector(f.up, 0.14);
+        const p = getStripWorldPos(((player.lapPos % 1) + 1) % 1, player.lane, track);
+        p.y = 0.14;
+        p.z += 2.6;
 
         const prev = floorTrailPoints[floorTrailPoints.length - 1];
-        if (!prev || prev.pos.distanceTo(floorPos) > 1.2) {
-          floorTrailPoints.push({
-            pos: floorPos,
-            right: f.right.clone(),
-            up: f.up.clone()
-          });
+        if (!prev || prev.distanceTo(p) > 2.0) {
+          floorTrailPoints.push(p);
           if (floorTrailPoints.length > MAX_FLOOR_TRAIL_POINTS) {
             floorTrailPoints.shift();
           }
         }
       }
 
-      // Rebuild the massive floor-only trail ribbon geometry
       function rebuildFloorTrailGeometry() {
         if (!floorTrailMesh) return;
         const spec = CAR_SPECS[selectedCarKey];
@@ -1107,7 +992,7 @@
         }
 
         const verts = [];
-        const baseHalfTrailW = 2.55; // wide, massive floor ribbon
+        const baseHalfTrailW = 3.2; // wide, massive floor-only ribbon
 
         for (let i = 0; i < floorTrailPoints.length - 1; i++) {
           const a = floorTrailPoints[i];
@@ -1116,22 +1001,17 @@
           const tA = (i + 1) / floorTrailPoints.length;
           const tB = (i + 2) / floorTrailPoints.length;
 
-          const wA = baseHalfTrailW * (0.35 + 0.65 * tA);
-          const wB = baseHalfTrailW * (0.35 + 0.65 * tB);
-
-          const aL = a.pos.clone().addScaledVector(a.right, -wA);
-          const aR = a.pos.clone().addScaledVector(a.right, wA);
-          const bL = b.pos.clone().addScaledVector(b.right, -wB);
-          const bR = b.pos.clone().addScaledVector(b.right, wB);
+          const wA = baseHalfTrailW * (0.4 + 0.6 * tA);
+          const wB = baseHalfTrailW * (0.4 + 0.6 * tB);
 
           verts.push(
-            aL.x, aL.y, aL.z,
-            aR.x, aR.y, aR.z,
-            bR.x, bR.y, bR.z,
+            a.x - wA, 0.14, a.z,
+            a.x + wA, 0.14, a.z,
+            b.x + wB, 0.14, b.z,
 
-            aL.x, aL.y, aL.z,
-            bR.x, bR.y, bR.z,
-            bL.x, bL.y, bL.z
+            a.x - wA, 0.14, a.z,
+            b.x + wB, 0.14, b.z,
+            b.x - wB, 0.14, b.z
           );
         }
 
@@ -1158,12 +1038,12 @@
             maxSpeed: spec.maxSpeed,
             accel: spec.accel,
             brake: spec.brake,
-            driftTurnRate: spec.driftTurnRate,
-            lane: -0.22,
+            driftLaneRate: spec.driftLaneRate,
+            lane: -0.2,
             speed: 0,
             lap: 1,
-            lapPos: 0.004,
-            progress: 0.004,
+            lapPos: 0.002,
+            progress: 0.002,
             yawOffset: 0,
             isPlayer: true,
             finished: false
@@ -1173,13 +1053,13 @@
         if (selectedMode === 'gp' || selectedMode === 'friends') {
           const rivals = selectedMode === 'friends'
             ? [
-                { name: 'Friend 1', color: 0xf59e0b, pace: 1.32, lane: 0.25, startPos: 0.014 },
-                { name: 'Friend 2', color: 0xa855f7, pace: 1.24, lane: -0.42, startPos: 0.025 }
+                { name: 'Friend 1', color: 0xf59e0b, pace: 2.35, lane: 0.25, startPos: 0.012 },
+                { name: 'Friend 2', color: 0xa855f7, pace: 2.2, lane: -0.45, startPos: 0.022 }
               ]
             : [
-                { name: 'Viper Bot', color: 0xfbbf24, pace: 1.36, lane: 0.25, startPos: 0.014 },
-                { name: 'Turbo Bot', color: 0xa855f7, pace: 1.28, lane: -0.42, startPos: 0.025 },
-                { name: 'Drift Bot', color: 0xec4899, pace: 1.2, lane: 0.42, startPos: 0.036 }
+                { name: 'Viper Bot', color: 0xfbbf24, pace: 2.45, lane: 0.25, startPos: 0.012 },
+                { name: 'Turbo Bot', color: 0xa855f7, pace: 2.3, lane: -0.45, startPos: 0.022 },
+                { name: 'Drift Bot', color: 0xec4899, pace: 2.15, lane: 0.45, startPos: 0.032 }
               ];
 
           rivals.forEach((r, idx) => {
@@ -1188,9 +1068,9 @@
               name: r.name,
               color: r.color,
               maxSpeed: r.pace,
-              accel: 0.028,
-              brake: 0.035,
-              driftTurnRate: 0.04,
+              accel: 0.048,
+              brake: 0.06,
+              driftLaneRate: 0.04,
               lane: r.lane,
               speed: 0,
               lap: 1,
@@ -1218,25 +1098,20 @@
 
       function syncKartTransforms() {
         const track = currentTrack();
-        const halfW = track.roadWidth * 0.5;
         const w = viewportWrap.clientWidth || 980;
         const h = viewportWrap.clientHeight || 500;
 
         racers.forEach((r) => {
-          const f = getTrackFrame(((r.lapPos % 1) + 1) % 1, track);
-          const worldPos = f.pos.clone().addScaledVector(f.right, r.lane * halfW);
+          const worldPos = getStripWorldPos(((r.lapPos % 1) + 1) % 1, r.lane, track);
 
           if (r.mesh) {
             r.mesh.position.copy(worldPos);
-            const baseMat = new THREE.Matrix4().makeBasis(f.right, f.up, f.tangent);
-            const qBase = new THREE.Quaternion().setFromRotationMatrix(baseMat);
-            // Player only has non-zero yawOffset while drifting; otherwise 0 (pointed straight)
-            const qYaw = new THREE.Quaternion().setFromAxisAngle(f.up, r.yawOffset);
-            r.mesh.quaternion.copy(qBase).multiply(qYaw);
+            // Facing straight down -Z (Math.PI around Y) + drift yawOffset only when drifting
+            r.mesh.rotation.set(0, Math.PI + r.yawOffset, 0);
           }
 
           if (r.tagEl && camera) {
-            const headPos = worldPos.clone().addScaledVector(f.up, 3.6);
+            const headPos = new THREE.Vector3(worldPos.x, 3.6, worldPos.z);
             const projected = headPos.clone().project(camera);
             if (projected.z > 0 && projected.z < 1) {
               const sx = (projected.x * 0.5 + 0.5) * w;
@@ -1254,37 +1129,20 @@
 
         const player = racers.find((r) => r.isPlayer);
         if (player && camera) {
-          const pf = getTrackFrame(((player.lapPos % 1) + 1) % 1, track);
-          const pWorld = pf.pos.clone().addScaledVector(pf.right, player.lane * halfW);
+          const pWorld = getStripWorldPos(((player.lapPos % 1) + 1) % 1, player.lane, track);
+          const backDist = boostActiveTimer > 0 ? 17.5 : 15;
+          const camHeight = isDrifting ? 6.6 : 6.0;
 
-          const backDist = boostActiveTimer > 0 ? 16.5 : 14.5;
-          const camHeight = isDrifting ? 6.4 : 5.8;
-
-          const desiredCamPos = pWorld
-            .clone()
-            .addScaledVector(pf.tangent, -backDist)
-            .addScaledVector(pf.up, camHeight)
-            .addScaledVector(pf.right, -player.yawOffset * 5);
-
-          camera.position.lerp(desiredCamPos, 0.25);
-
-          const lookTarget = pWorld
-            .clone()
-            .addScaledVector(pf.tangent, 18)
-            .addScaledVector(pf.up, 2.2);
-          camera.lookAt(lookTarget);
+          // Flat chase camera looking straight down -Z
+          camera.position.lerp(
+            new THREE.Vector3(pWorld.x - player.yawOffset * 6, camHeight, pWorld.z + backDist),
+            0.25
+          );
+          camera.lookAt(new THREE.Vector3(pWorld.x, 2.0, pWorld.z - 28));
 
           const targetFov = boostActiveTimer > 0 ? 78 : (isDrifting ? 72 : 68);
           camera.fov += (targetFov - camera.fov) * 0.16;
           camera.updateProjectionMatrix();
-        }
-
-        if (track.is4D && hyper4DGroup) {
-          const t = performance.now() * 0.001;
-          hyper4DGroup.children.forEach((m, idx) => {
-            m.rotation.y = t * (idx === 0 ? 0.5 : -0.85);
-            m.rotation.x = t * (idx === 0 ? 0.25 : 0.6);
-          });
         }
 
         if (renderer && scene && camera) {
@@ -1373,10 +1231,9 @@
 
           if (r.isPlayer) {
             const steer = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
-            const moving = Math.abs(r.speed) > 0.06;
-            const revSign = r.speed < -0.02 ? -1 : 1;
+            const moving = Math.abs(r.speed) > 0.05;
 
-            // ONLY turn or change direction when drifting (Shift held)
+            // Strictly straight when NOT drifting; ONLY turn/change direction while Shift is held
             if (keys.drift && moving) {
               if (!isDrifting && steer !== 0) {
                 isDrifting = true;
@@ -1386,14 +1243,13 @@
                 const activeSteer = steer !== 0 ? steer : driftDir;
                 if (steer !== 0) driftDir = steer;
                 driftCharge = Math.min(100, driftCharge + spec.driftChargeRate);
-                r.lane += activeSteer * spec.driftTurnRate * revSign;
-                r.yawOffset += ((driftDir * 0.48) - r.yawOffset) * 0.24;
+                r.lane += activeSteer * spec.driftLaneRate;
+                r.yawOffset += ((driftDir * 0.45) - r.yawOffset) * 0.25;
               }
             } else {
               if (isDrifting) {
                 releaseDriftBoost();
               }
-              // Keep car straight the whole time when not drifting
               r.yawOffset = 0;
             }
 
@@ -1401,41 +1257,38 @@
             const effectiveMax = onGrass ? spec.maxSpeed * 0.68 : spec.maxSpeed;
 
             if (boostActiveTimer > 0) {
-              r.speed = Math.min(spec.maxSpeed + spec.boostPower, r.speed + 0.055);
+              r.speed = Math.min(spec.maxSpeed + spec.boostPower, r.speed + 0.09);
             } else if (keys.gas) {
               if (r.speed < effectiveMax) {
                 r.speed = Math.min(effectiveMax, r.speed + r.accel);
               } else {
-                r.speed = Math.max(effectiveMax, r.speed - 0.02);
+                r.speed = Math.max(effectiveMax, r.speed - 0.03);
               }
             } else if (keys.brake) {
-              r.speed = Math.max(-0.55, r.speed - r.brake);
+              r.speed = Math.max(-0.9, r.speed - r.brake);
             } else {
               r.speed *= 0.982;
               if (Math.abs(r.speed) < 0.008) r.speed = 0;
             }
 
-            if (r.lane < -1.18) r.lane = -1.18;
-            if (r.lane > 1.18) r.lane = 1.18;
+            if (r.lane < -1.25) r.lane = -1.25;
+            if (r.lane > 1.25) r.lane = 1.25;
 
             if (moving) {
               recordFloorTrail(r, track);
             }
           } else {
+            // AI bots drive straight down their own lanes
             const targetBotSpeed = r.maxSpeed;
             if (r.speed < targetBotSpeed) r.speed = Math.min(targetBotSpeed, r.speed + r.accel);
             else r.speed = Math.max(targetBotSpeed, r.speed - r.brake * 0.5);
-
-            const aiLaneTarget = Math.sin(r.progress * Math.PI * 8 + r.name.length * 1.9) * 0.45;
-            const laneDiff = aiLaneTarget - r.lane;
-            r.lane += laneDiff * 0.05;
-            r.yawOffset += (laneDiff * 0.35 - r.yawOffset) * 0.15;
+            r.yawOffset = 0;
           }
 
           boostPadFractions.forEach((bp) => {
             const diff = Math.abs(r.lapPos - bp);
-            if (diff < 0.009 && Math.abs(r.lane) < 0.32) {
-              r.speed = Math.min(r.maxSpeed + 0.45, r.speed + 0.045);
+            if (diff < 0.008 && Math.abs(r.lane) < 0.35) {
+              r.speed = Math.min(r.maxSpeed + 0.8, r.speed + 0.07);
               if (r.isPlayer) {
                 boostEnergy = Math.min(100, boostEnergy + 1.4);
                 totalPoints += 2;
@@ -1443,7 +1296,7 @@
             }
           });
 
-          const step = r.speed / totalTrackLength;
+          const step = r.speed / track.lapLength;
           r.lapPos += step;
           r.progress += step;
 
@@ -1482,7 +1335,7 @@
         document.getElementById('raceScreen').classList.add('active');
 
         if (!renderer) initThree();
-        build3DTrack();
+        buildFlatMegaStrip();
 
         boostEnergy = 100;
         boostActiveTimer = 0;
@@ -1576,7 +1429,7 @@
         cancelAnimationFrame(animFrame);
         document.getElementById('raceScreen').classList.remove('active');
         document.getElementById('garageScreen').classList.remove('hidden');
-        raceSub.textContent = '3 laps to win • Straight Drive • Shift-Only Turn/Drift • Massive Floor Trail';
+        raceSub.textContent = '3 laps to win • Dead-Flat Giant Strip • Straight Drive • Shift-Only Turn/Drift';
       }
 
       document.getElementById('boostBtn').addEventListener('click', triggerBoost);
