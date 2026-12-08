@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Circuit Rush — Arcade Racing</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --panel: #0f172a;
+      --panel-2: #162036;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --gold: #fbbf24;
+      --good: #22c55e;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #13223f 0%, var(--bg) 62%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      padding: 16px;
+    }
+
+    .app {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .topbar p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .pill.gold {
+      color: var(--gold);
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
+    .pill.accent {
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .pill.good {
+      color: var(--good);
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: #041525;
+      border-color: var(--accent);
+    }
+
+    .btn.gold {
+      background: var(--gold);
+      color: #1e1300;
+      border-color: var(--gold);
+    }
+
+    .btn.good {
+      background: var(--good);
+      color: #052310;
+      border-color: var(--good);
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .box h2, .box h3 {
+      margin: 0 0 8px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 10px 0 5px;
+    }
+
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      background: #09101d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    .choice-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .choice-btn {
+      flex: 1;
+      min-width: 90px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #09101d;
+      color: var(--text);
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .choice-btn.active {
+      background: var(--accent);
+      color: #051626;
+      border-color: var(--accent);
+    }
+
+    .car-card {
+      background: #09101d;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .car-card.active {
+      border-color: var(--gold);
+      background: rgba(251, 191, 36, 0.08);
+    }
+
+    .stat-line {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .code-badge {
+      display: inline-block;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px dashed var(--gold);
+      color: var(--gold);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    .row-inline {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .race-area {
+      display: none;
+    }
+
+    .race-area.active {
+      display: block;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      background: #0b1324;
+      border-radius: 14px;
+      padding: 10px;
+      border: 1px solid var(--border);
+    }
+
+    canvas#trackCanvas {
+      display: block;
+      max-width: 100%;
+      border-radius: 10px;
+      touch-action: none;
+    }
+
+    .finish-banner {
+      position: absolute;
+      inset: 10px;
+      border-radius: 10px;
+      background: rgba(7, 13, 25, 0.88);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      gap: 12px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    #adminToggleBtn {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 950;
+      background: #0f172a;
+      color: var(--gold);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      border-radius: 999px;
+      padding: 9px 15px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+    }
+
+    #adminDrawer {
+      display: none;
+      position: fixed;
+      bottom: 60px;
+      right: 16px;
+      width: 300px;
+      z-index: 950;
+      background: #0b1222;
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.7);
+    }
+
+    #adminDrawer.open {
+      display: block;
+    }
+
+    .admin-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 900;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .admin-msg {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--accent);
+      min-height: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div>
+        <h1>Circuit Rush</h1>
+        <p id="raceSub">3 laps to win • Pick a mode and car</p>
+      </div>
+      <div class="pills">
+        <span class="pill accent" id="lapPill">Lap: 1/3</span>
+        <span class="pill gold" id="posPill">Pos: 1st</span>
+        <span class="pill good" id="ptsPill">Points: 0</span>
+        <button class="btn" id="garageBtn" type="button">Garage / Modes</button>
+        <a class="btn" href="./index.html">Hub</a>
+      </div>
+    </div>
+
+    <section class="card" id="garageScreen">
+      <div class="setup-grid">
+        <div class="box">
+          <h2>1. Choose Mode</h2>
+          <label for="racerNameInput">Your Name</label>
+          <input id="racerNameInput" type="text" value="Racer 1" maxlength="16" />
+
+          <label>Mode</label>
+          <div class="choice-group" id="modeGroup">
+            <button class="choice-btn active" data-mode="free" type="button">Free Play</button>
+            <button class="choice-btn" data-mode="gp" type="button">Grand Prix</button>
+            <button class="choice-btn" data-mode="friends" type="button">Race Friends</button>
+          </div>
+
+          <div id="gpInfoBox" class="hidden" style="margin-top:12px;">
+            <div class="stat-line">
+              Grand Prix Race <strong id="gpStageLabel">1 of 3</strong> • Series Pts: <strong id="gpSeriesPts">0</strong>
+            </div>
+          </div>
+
+          <div id="friendsBox" class="hidden" style="margin-top:12px;">
+            <div class="row-inline">
+              <span class="code-badge" id="roomCodeBadge">RACE-1042</span>
+              <button class="btn" id="newRoomBtn" type="button">New Code</button>
+            </div>
+            <label for="joinRoomInput">Join Friend Code</label>
+            <div class="row-inline">
+              <input id="joinRoomInput" type="text" placeholder="Enter room code" maxlength="14" style="flex:1;" />
+              <button class="btn" id="joinRoomBtn" type="button">Join</button>
+            </div>
+            <div class="stat-line" id="friendStatusText">Room ready — share code or race lobby</div>
+          </div>
+        </div>
+
+        <div class="box">
+          <h2>2. Choose Your Car</h2>
+
+          <div class="car-card active" data-car="apex">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>Apex GT</strong>
+              <span class="pill gold" style="padding:3px 8px;font-size:11px;">Top Speed</span>
+            </div>
+            <div class="stat-line">Speed: ★★★★★ • Turns: ★★★☆☆</div>
+            <div class="stat-line">Blistering straight-line pace and strong boost, wider cornering.</div>
+          </div>
+
+          <div class="car-card" data-car="drift">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>Drift Pro</strong>
+              <span class="pill accent" style="padding:3px 8px;font-size:11px;">Sharp Turns</span>
+            </div>
+            <div class="stat-line">Speed: ★★★☆☆ • Turns: ★★★★★</div>
+            <div class="stat-line">Quick steering response and tight corner grip, steady top speed.</div>
+          </div>
+
+          <div class="car-card" data-car="balanced">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>Balanced X</strong>
+              <span class="pill good" style="padding:3px 8px;font-size:11px;">All-Round</span>
+            </div>
+            <div class="stat-line">Speed: ★★★★☆ • Turns: ★★★★☆</div>
+            <div class="stat-line">Even speed and clean turning across every section of the track.</div>
+          </div>
+
+          <div style="margin-top:16px;">
+            <button class="btn primary" id="startRaceBtn" type="button" style="width:100%;padding:12px;">
+              Start 3-Lap Race
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="race-area" id="raceScreen">
+      <div class="card">
+        <div class="canvas-wrap">
+          <canvas id="trackCanvas" width="820" height="500"></canvas>
+          <div class="finish-banner hidden" id="finishBanner">
+            <h2 id="finishTitle" style="margin:0;font-size:28px;color:var(--gold);">3 Laps Complete!</h2>
+            <p id="finishSummary" style="margin:0;color:var(--muted);max-width:420px;"></p>
+            <div class="row-inline">
+              <button class="btn good" id="nextEventBtn" type="button">Race Again (3 Laps)</button>
+              <button class="btn" id="backGarageBtn" type="button">Change Car / Mode</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <div>Steer: <strong>← / →</strong> or <strong>A / D</strong> • Throttle/Boost: <strong>↑ / W</strong> or <strong>Space</strong></div>
+          <div class="row-inline">
+            <button class="btn" id="padLeft" type="button">◀ Turn Left</button>
+            <button class="btn gold" id="padBoost" type="button">⚡ Gas / Boost</button>
+            <button class="btn" id="padRight" type="button">Turn Right ▶</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <button id="adminToggleBtn" type="button">Admin</button>
+  <div id="adminDrawer" role="dialog" aria-label="Admin Controls">
+    <div class="admin-title">
+      <span>Admin</span>
+      <button class="btn" id="closeAdminBtn" type="button" style="padding:4px 9px;font-size:11px;">X</button>
+    </div>
+
+    <div id="adminLockBox">
+      <label for="adminCodeInput" style="margin-top:0;">Access Code</label>
+      <div class="row-inline">
+        <input id="adminCodeInput" type="password" placeholder="Enter code" maxlength="10" style="flex:1;" />
+        <button class="btn gold" id="adminUnlockBtn" type="button">Unlock</button>
+      </div>
+    </div>
+
+    <div id="adminControlsBox" class="hidden">
+      <div class="admin-grid">
+        <button class="btn gold" id="admPlusPtsBtn" type="button">+250 Pts</button>
+        <button class="btn primary" id="admPlusLapBtn" type="button">+1 Lap</button>
+        <button class="btn good" id="admWinNowBtn" type="button">Win 3 Laps</button>
+        <button class="btn" id="admRestartBtn" type="button">Restart</button>
+      </div>
+    </div>
+
+    <div class="admin-msg" id="adminMsg">Locked</div>
+  </div>
+
+  <script>
+    (function () {
+      const ADMIN_CODE = '2405';
+      const TARGET_LAPS = 3;
+
+      const CAR_SPECS = {
+        apex: {
+          name: 'Apex GT',
+          color: '#ef4444',
+          maxSpeed: 5.4,
+          accel: 0.14,
+          turnRate: 0.042
+        },
+        drift: {
+          name: 'Drift Pro',
+          color: '#38bdf8',
+          maxSpeed: 4.55,
+          accel: 0.13,
+          turnRate: 0.068
+        },
+        balanced: {
+          name: 'Balanced X',
+          color: '#22c55e',
+          maxSpeed: 5.0,
+          accel: 0.135,
+          turnRate: 0.055
+        }
+      };
+
+      const GP_TRACKS = [
+        { name: 'Sunburst Loop', cx: 410, cy: 252, rx: 300, ry: 168, roadW: 86, grass: '#14532d' },
+        { name: 'Midnight Oval', cx: 410, cy: 252, rx: 322, ry: 150, roadW: 78, grass: '#1e293b' },
+        { name: 'Canyon Circuit', cx: 410, cy: 252, rx: 282, ry: 178, roadW: 82, grass: '#3f2e18' }
+      ];
+
+      let selectedMode = 'free';
+      let selectedCarKey = 'apex';
+      let roomCode = makeRoomCode();
+      let gpStage = 0;
+      let gpSeriesPoints = 0;
+      let totalPoints = 0;
+      let raceActive = false;
+      let animFrame = null;
+
+      const keys = { left: false, right: false, gas: false };
+      const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('circuit_rush_friends_v1') : null;
+
+      function makeRoomCode() {
+        return 'RACE-' + Math.floor(1000 + Math.random() * 9000);
+      }
+
+      function broadcast(msg) {
+        if (channel) channel.postMessage({ ...msg, room: roomCode });
+      }
+
+      if (channel) {
+        channel.onmessage = (ev) => {
+          const data = ev.data || {};
+          if (data.room !== roomCode) return;
+          if (data.type === 'hello' && data.name) {
+            document.getElementById('friendStatusText').textContent = `${data.name} joined ${roomCode}`;
+          }
+        };
+      }
+
+      const canvas = document.getElementById('trackCanvas');
+      const ctx = canvas.getContext('2d');
+      const lapPill = document.getElementById('lapPill');
+      const posPill = document.getElementById('posPill');
+      const ptsPill = document.getElementById('ptsPill');
+      const raceSub = document.getElementById('raceSub');
+      const finishBanner = document.getElementById('finishBanner');
+      const finishTitle = document.getElementById('finishTitle');
+      const finishSummary = document.getElementById('finishSummary');
+
+      let racers = [];
+      let boostPadAngles = [0.7, 2.5, 4.3];
+
+      function currentTrack() {
+        return GP_TRACKS[selectedMode === 'gp' ? gpStage % GP_TRACKS.length : 0];
+      }
+
+      function posToXY(angle, lateralOffset, track) {
+        const rX = track.rx + lateralOffset;
+        const rY = track.ry + lateralOffset * 0.75;
+        return {
+          x: track.cx + Math.cos(angle) * rX,
+          y: track.cy + Math.sin(angle) * rY
+        };
+      }
+
+      function ordinal(n) {
+        if (n === 1) return '1st';
+        if (n === 2) return '2nd';
+        if (n === 3) return '3rd';
+        return `${n}th`;
+      }
+
+      function createRacers() {
+        const spec = CAR_SPECS[selectedCarKey];
+        const playerName = document.getElementById('racerNameInput').value.trim() || 'Racer 1';
+        const list = [
+          {
+            id: 'player',
+            name: playerName,
+            color: spec.color,
+            maxSpeed: spec.maxSpeed,
+            accel: spec.accel,
+            turnRate: spec.turnRate,
+            angle: -Math.PI / 2,
+            lat: -14,
+            speed: 0,
+            lap: 1,
+            progress: 0,
+            isPlayer: true,
+            finished: false
+          }
+        ];
+
+        if (selectedMode !== 'free') {
+          const rivals = selectedMode === 'friends'
+            ? [
+                { name: 'Friend 1', color: '#f59e0b', pace: 4.55, lat: 14 },
+                { name: 'Friend 2', color: '#a855f7', pace: 4.35, lat: -24 }
+              ]
+            : [
+                { name: 'Viper AI', color: '#fbbf24', pace: 4.68, lat: 14 },
+                { name: 'Apex Bot', color: '#a855f7', pace: 4.48, lat: -24 },
+                { name: 'Drift Bot', color: '#ec4899', pace: 4.28, lat: 24 }
+              ];
+
+          rivals.forEach((r, idx) => {
+            list.push({
+              id: 'bot_' + idx,
+              name: r.name,
+              color: r.color,
+              maxSpeed: r.pace,
+              accel: 0.12,
+              turnRate: 0.05,
+              angle: -Math.PI / 2 - (idx + 1) * 0.08,
+              lat: r.lat,
+              speed: 0,
+              lap: 1,
+              progress: -(idx + 1) * 0.08,
+              isPlayer: false,
+              finished: false
+            });
+          });
+        }
+
+        return list;
+      }
+
+      function updateHud() {
+        const player = racers.find((r) => r.isPlayer);
+        if (!player) return;
+
+        const sorted = racers.slice().sort((a, b) => b.progress - a.progress);
+        const rank = sorted.findIndex((r) => r.isPlayer) + 1;
+
+        lapPill.textContent = `Lap: ${Math.min(TARGET_LAPS, player.lap)}/${TARGET_LAPS}`;
+        posPill.textContent = selectedMode === 'free' ? 'Solo Lap' : `Pos: ${ordinal(rank)}`;
+        ptsPill.textContent = `Points: ${Math.floor(totalPoints)}`;
+      }
+
+      function drawScene() {
+        const track = currentTrack();
+        ctx.fillStyle = track.grass;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Outer & inner track boundaries
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = track.roadW + 12;
+        ctx.beginPath();
+        ctx.ellipse(track.cx, track.cy, track.rx, track.ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = track.roadW;
+        ctx.beginPath();
+        ctx.ellipse(track.cx, track.cy, track.rx, track.ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Center racing line
+        ctx.strokeStyle = 'rgba(248, 250, 252, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([14, 14]);
+        ctx.beginPath();
+        ctx.ellipse(track.cx, track.cy, track.rx, track.ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Start/finish line at top (-PI/2)
+        const sfA = posToXY(-Math.PI / 2, -track.roadW / 2 + 6, track);
+        const sfB = posToXY(-Math.PI / 2, track.roadW / 2 - 6, track);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(sfA.x, sfA.y);
+        ctx.lineTo(sfB.x, sfB.y);
+        ctx.stroke();
+
+        // Boost pads
+        boostPadAngles.forEach((ang) => {
+          const bp = posToXY(ang, 0, track);
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath();
+          ctx.arc(bp.x, bp.y, 9, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Racers
+        racers.forEach((r) => {
+          const xy = posToXY(r.angle, r.lat, track);
+          const tangentX = -Math.sin(r.angle) * (r.rx + r.lat);
+          const tangentY = Math.cos(r.angle) * (r.ry + r.lat * 0.75);
+          const heading = Math.atan2(tangentY, tangentX);
+
+          ctx.save();
+          ctx.translate(xy.x, xy.y);
+          ctx.rotate(heading);
+
+          ctx.fillStyle = r.color;
+          ctx.beginPath();
+          ctx.roundRect(-16, -9, 32, 18, 5);
+          ctx.fill();
+
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(2, -6, 8, 12);
+          ctx.restore();
+        });
+      }
+
+      function completeRace(playerWon) {
+        raceActive = false;
+        cancelAnimationFrame(animFrame);
+
+        const sorted = racers.slice().sort((a, b) => b.progress - a.progress);
+        const rank = sorted.findIndex((r) => r.isPlayer) + 1;
+        const winBonus = playerWon ? 200 : 60;
+        totalPoints += winBonus;
+
+        if (selectedMode === 'gp') {
+          const gpGain = rank === 1 ? 25 : rank === 2 ? 15 : 10;
+          gpSeriesPoints += gpGain;
+          document.getElementById('gpSeriesPts').textContent = String(gpSeriesPoints);
+          finishTitle.textContent = playerWon ? '3 Laps Complete — You Win!' : `Finished ${ordinal(rank)} After 3 Laps`;
+          finishSummary.textContent = `${currentTrack().name}: +${gpGain} GP pts (Series total: ${gpSeriesPoints}).`;
+          document.getElementById('nextEventBtn').textContent = gpStage < GP_TRACKS.length - 1 ? 'Next GP Track' : 'New Grand Prix';
+        } else {
+          finishTitle.textContent = selectedMode === 'free'
+            ? '3 Laps Complete!'
+            : (playerWon ? '3 Laps — You Won the Room!' : `Finished ${ordinal(rank)} After 3 Laps`);
+          finishSummary.textContent = `Earned +${winBonus} points. Total Points: ${Math.floor(totalPoints)}.`;
+          document.getElementById('nextEventBtn').textContent = 'Race Again (3 Laps)';
+        }
+
+        updateHud();
+        finishBanner.classList.remove('hidden');
+      }
+
+      function tickRace() {
+        if (!raceActive) return;
+        const track = currentTrack();
+        const maxLat = track.roadW / 2 - 14;
+
+        racers.forEach((r) => {
+          if (r.finished) return;
+
+          if (r.isPlayer) {
+            const targetSpeed = keys.gas ? r.maxSpeed * 1.18 : r.maxSpeed * 0.72;
+            if (r.speed < targetSpeed) r.speed = Math.min(targetSpeed, r.speed + r.accel);
+            else r.speed = Math.max(targetSpeed, r.speed - r.accel * 0.7);
+
+            const steer = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+            r.lat += steer * r.turnRate * 65;
+            if (r.lat < -maxLat) r.lat = -maxLat;
+            if (r.lat > maxLat) r.lat = maxLat;
+          } else {
+            r.speed = r.maxSpeed;
+            const desiredLat = Math.sin(r.angle * 2 + r.name.length) * (maxLat * 0.55);
+            r.lat += (desiredLat - r.lat) * 0.04;
+          }
+
+          // Boost pad check
+          boostPadAngles.forEach((bpAngle) => {
+            const diff = Math.abs(((r.angle - bpAngle + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+            if (diff < 0.08 && Math.abs(r.lat) < 16) {
+              r.speed = Math.min(r.maxSpeed * 1.32, r.speed + 0.25);
+              if (r.isPlayer) totalPoints += 2;
+            }
+          });
+
+          const prevAngle = r.angle;
+          const angularStep = r.speed / 240;
+          r.angle += angularStep;
+          r.progress += angularStep / (Math.PI * 2);
+
+          // Detect crossing start/finish (-PI/2) after completing a full loop
+          const startAngle = -Math.PI / 2;
+          const prevLoops = Math.floor((prevAngle - startAngle) / (Math.PI * 2));
+          const nowLoops = Math.floor((r.angle - startAngle) / (Math.PI * 2));
+
+          if (nowLoops > prevLoops && r.progress > 0.5) {
+            if (r.lap >= TARGET_LAPS) {
+              r.finished = true;
+              if (r.isPlayer) {
+                const sorted = racers.slice().sort((a, b) => b.progress - a.progress);
+                const won = sorted[0] && sorted[0].isPlayer;
+                drawScene();
+                completeRace(won);
+                return;
+              }
+            } else {
+              r.lap += 1;
+              if (r.isPlayer) totalPoints += 50;
+            }
+          }
+        });
+
+        updateHud();
+        drawScene();
+        animFrame = requestAnimationFrame(tickRace);
+      }
+
+      function startRace() {
+        const track = currentTrack();
+        finishBanner.classList.add('hidden');
+        document.getElementById('garageScreen').classList.add('hidden');
+        document.getElementById('raceScreen').classList.add('active');
+
+        racers = createRacers();
+        raceActive = true;
+
+        const modeText = selectedMode === 'gp'
+          ? `Grand Prix: ${track.name} (${gpStage + 1}/${GP_TRACKS.length})`
+          : selectedMode === 'friends'
+            ? `Friends Room ${roomCode}`
+            : 'Free Play';
+        raceSub.textContent = `${modeText} • ${CAR_SPECS[selectedCarKey].name} • 3 Laps to Win`;
+
+        updateHud();
+        drawScene();
+        cancelAnimationFrame(animFrame);
+        animFrame = requestAnimationFrame(tickRace);
+      }
+
+      // Mode & Car UI listeners
+      document.querySelectorAll('#modeGroup .choice-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#modeGroup .choice-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          selectedMode = btn.dataset.mode;
+          document.getElementById('gpInfoBox').classList.toggle('hidden', selectedMode !== 'gp');
+          document.getElementById('friendsBox').classList.toggle('hidden', selectedMode !== 'friends');
+        });
+      });
+
+      document.querySelectorAll('.car-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          document.querySelectorAll('.car-card').forEach((c) => c.classList.remove('active'));
+          card.classList.add('active');
+          selectedCarKey = card.dataset.car;
+        });
+      });
+
+      document.getElementById('roomCodeBadge').textContent = roomCode;
+      document.getElementById('newRoomBtn').addEventListener('click', () => {
+        roomCode = makeRoomCode();
+        document.getElementById('roomCodeBadge').textContent = roomCode;
+      });
+
+      document.getElementById('joinRoomBtn').addEventListener('click', () => {
+        const val = document.getElementById('joinRoomInput').value.trim().toUpperCase();
+        if (!val) return;
+        roomCode = val;
+        document.getElementById('roomCodeBadge').textContent = roomCode;
+        const name = document.getElementById('racerNameInput').value.trim() || 'Racer';
+        document.getElementById('friendStatusText').textContent = `Joined ${roomCode}`;
+        broadcast({ type: 'hello', name });
+      });
+
+      document.getElementById('startRaceBtn').addEventListener('click', () => {
+        if (selectedMode === 'gp') {
+          gpStage = 0;
+          gpSeriesPoints = 0;
+          document.getElementById('gpStageLabel').textContent = `1 of ${GP_TRACKS.length}`;
+          document.getElementById('gpSeriesPts').textContent = '0';
+        }
+        startRace();
+      });
+
+      document.getElementById('nextEventBtn').addEventListener('click', () => {
+        if (selectedMode === 'gp') {
+          gpStage = (gpStage + 1) % GP_TRACKS.length;
+          if (gpStage === 0) gpSeriesPoints = 0;
+          document.getElementById('gpStageLabel').textContent = `${gpStage + 1} of ${GP_TRACKS.length}`;
+          document.getElementById('gpSeriesPts').textContent = String(gpSeriesPoints);
+        }
+        startRace();
+      });
+
+      document.getElementById('backGarageBtn').addEventListener('click', openGarage);
+      document.getElementById('garageBtn').addEventListener('click', openGarage);
+
+      function openGarage() {
+        raceActive = false;
+        cancelAnimationFrame(animFrame);
+        document.getElementById('raceScreen').classList.remove('active');
+        document.getElementById('garageScreen').classList.remove('hidden');
+        raceSub.textContent = '3 laps to win • Pick a mode and car';
+      }
+
+      // Keyboard & Touch Controls
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') keys.left = true;
+        if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') keys.right = true;
+        if (e.key === 'ArrowUp' || e.key.toLowerCase() === 'w' || e.key === ' ') {
+          keys.gas = true;
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') keys.left = false;
+        if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') keys.right = false;
+        if (e.key === 'ArrowUp' || e.key.toLowerCase() === 'w' || e.key === ' ') {
+          keys.gas = false;
+        }
+      });
+
+      function bindPad(id, prop) {
+        const el = document.getElementById(id);
+        const on = (e) => { e.preventDefault(); keys[prop] = true; };
+        const off = (e) => { e.preventDefault(); keys[prop] = false; };
+        el.addEventListener('mousedown', on);
+        el.addEventListener('touchstart', on, { passive: false });
+        window.addEventListener('mouseup', off);
+        window.addEventListener('touchend', off);
+      }
+
+      bindPad('padLeft', 'left');
+      bindPad('padRight', 'right');
+      bindPad('padBoost', 'gas');
+
+      // Admin Panel (code hidden in UI)
+      const adminDrawer = document.getElementById('adminDrawer');
+      const adminMsg = document.getElementById('adminMsg');
+
+      function toggleAdmin(force) {
+        const next = typeof force === 'boolean' ? force : !adminDrawer.classList.contains('open');
+        adminDrawer.classList.toggle('open', next);
+      }
+
+      document.getElementById('adminToggleBtn').addEventListener('click', () => toggleAdmin());
+      document.getElementById('closeAdminBtn').addEventListener('click', () => toggleAdmin(false));
+
+      window.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+          e.preventDefault();
+          toggleAdmin();
+        }
+      });
+
+      document.getElementById('adminUnlockBtn').addEventListener('click', () => {
+        const entered = document.getElementById('adminCodeInput').value.trim();
+        if (entered === ADMIN_CODE) {
+          document.getElementById('adminLockBox').classList.add('hidden');
+          document.getElementById('adminControlsBox').classList.remove('hidden');
+          adminMsg.textContent = 'Unlocked';
+        } else {
+          adminMsg.textContent = 'Invalid code';
+        }
+      });
+
+      document.getElementById('admPlusPtsBtn').addEventListener('click', () => {
+        totalPoints += 250;
+        updateHud();
+        adminMsg.textContent = '+250 points';
+      });
+
+      document.getElementById('admPlusLapBtn').addEventListener('click', () => {
+        const player = racers.find((r) => r.isPlayer);
+        if (!player) return;
+        if (player.lap >= TARGET_LAPS) {
+          completeRace(true);
+        } else {
+          player.lap += 1;
+          player.progress = player.lap - 0.01;
+          updateHud();
+          adminMsg.textContent = `Lap ${player.lap}/${TARGET_LAPS}`;
+        }
+      });
+
+      document.getElementById('admWinNowBtn').addEventListener('click', () => {
+        const player = racers.find((r) => r.isPlayer);
+        if (player) {
+          player.lap = TARGET_LAPS;
+          player.progress = TARGET_LAPS + 0.1;
+        }
+        completeRace(true);
+        adminMsg.textContent = 'Win granted';
+      });
+
+      document.getElementById('admRestartBtn').addEventListener('click', () => {
+        startRace();
+        adminMsg.textContent = 'Restarted';
+      });
+
+      racers = createRacers();
+      updateHud();
+      drawScene();
+    })();
+  </script>
+</body>
+</html>
