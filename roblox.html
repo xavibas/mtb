@@ -93,6 +93,8 @@
       font-size: 13px;
       font-weight: 800;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
     }
 
     .btn:hover:not(:disabled) {
@@ -101,8 +103,8 @@
     }
 
     .btn:disabled {
-      opacity: 0.65;
-      cursor: default;
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .btn.primary {
@@ -419,7 +421,7 @@
         <span class="pill timer" id="timerBadge">Time: --s</span>
         <span class="pill score" id="scoreBadge">Score: 0</span>
         <button class="btn" id="lobbyBtn" type="button">Lobby</button>
-        <a class="btn" id="hubLinkBtn" href="./index.html">Hub</a>
+        <a class="btn" href="./index.html">Hub</a>
       </div>
     </div>
 
@@ -1420,11 +1422,13 @@
             if (hasVotedThisRound) return;
             hasVotedThisRound = true;
             entry.votes += 1;
-            voteBtn.textContent = `Voted (${entry.votes})`;
-            allVoteButtons.forEach((btn) => {
+            allVoteButtons.forEach((btn, i) => {
               btn.disabled = true;
+              btn.textContent = btn === voteBtn
+                ? `Voted (${entries[i].votes})`
+                : `Vote (${entries[i].votes})`;
             });
-            resultsSummary.textContent = `Vote locked in for ${entry.name}.`;
+            resultsSummary.textContent = `You cast your 1 vote for ${entry.name}.`;
           });
 
           card.innerHTML = `
