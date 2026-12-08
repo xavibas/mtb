@@ -354,7 +354,7 @@
     <div class="topbar">
       <div>
         <h1>Circuit Rush</h1>
-        <p id="raceSub">3 laps to win • Follow cam • Pick a mode and car</p>
+        <p id="raceSub">3 laps to win • Follow Cam • Pick a mode and car</p>
       </div>
       <div class="pills">
         <span class="pill accent" id="lapPill">Lap: 1/3</span>
@@ -521,9 +521,9 @@
       };
 
       const GP_TRACKS = [
-        { name: 'Sunburst Loop', cx: 640, cy: 420, rx: 490, ry: 270, roadW: 112, grass: '#14532d' },
-        { name: 'Midnight Oval', cx: 640, cy: 420, rx: 530, ry: 245, roadW: 104, grass: '#1e293b' },
-        { name: 'Canyon Circuit', cx: 640, cy: 420, rx: 465, ry: 290, roadW: 108, grass: '#3f2e18' }
+        { name: 'Sunburst Loop', cx: 780, cy: 520, rx: 620, ry: 350, roadW: 136, grass: '#14532d' },
+        { name: 'Midnight Oval', cx: 780, cy: 520, rx: 660, ry: 320, roadW: 128, grass: '#1e293b' },
+        { name: 'Canyon Circuit', cx: 780, cy: 520, rx: 590, ry: 375, roadW: 132, grass: '#3f2e18' }
       ];
 
       let selectedMode = 'free';
@@ -535,8 +535,8 @@
       let raceActive = false;
       let animFrame = null;
 
-      // Smooth follow-camera state
-      const cam = { x: 640, y: 150, zoom: 1.25 };
+      // Close follow-camera state
+      const cam = { x: 780, y: 170, zoom: 1.65 };
 
       const keys = { left: false, right: false, gas: false };
       const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('circuit_rush_friends_v1') : null;
@@ -610,7 +610,7 @@
             accel: spec.accel,
             turnRate: spec.turnRate,
             angle: -Math.PI / 2,
-            lat: -18,
+            lat: -22,
             speed: 0,
             lap: 1,
             progress: 0,
@@ -622,13 +622,13 @@
         if (selectedMode !== 'free') {
           const rivals = selectedMode === 'friends'
             ? [
-                { name: 'Friend 1', color: '#f59e0b', pace: 4.55, lat: 18 },
-                { name: 'Friend 2', color: '#a855f7', pace: 4.35, lat: -28 }
+                { name: 'Friend 1', color: '#f59e0b', pace: 4.55, lat: 22 },
+                { name: 'Friend 2', color: '#a855f7', pace: 4.35, lat: -34 }
               ]
             : [
-                { name: 'Viper AI', color: '#fbbf24', pace: 4.68, lat: 18 },
-                { name: 'Apex Bot', color: '#a855f7', pace: 4.48, lat: -28 },
-                { name: 'Drift Bot', color: '#ec4899', pace: 4.28, lat: 28 }
+                { name: 'Viper AI', color: '#fbbf24', pace: 4.68, lat: 22 },
+                { name: 'Apex Bot', color: '#a855f7', pace: 4.48, lat: -34 },
+                { name: 'Drift Bot', color: '#ec4899', pace: 4.28, lat: 34 }
               ];
 
           rivals.forEach((r, idx) => {
@@ -658,19 +658,19 @@
         if (!player) return;
         const pxy = posToXY(player.angle, player.lat, track);
         const hdg = racerHeading(player, track);
-        const lookAhead = 68;
+        const lookAhead = 85;
         const targetX = pxy.x + Math.cos(hdg) * lookAhead;
         const targetY = pxy.y + Math.sin(hdg) * lookAhead;
-        const targetZoom = 1.18 + Math.min(0.22, (player.speed / Math.max(1, player.maxSpeed)) * 0.16);
+        const targetZoom = 1.62 + Math.min(0.24, (player.speed / Math.max(1, player.maxSpeed)) * 0.18);
 
         if (snap) {
           cam.x = targetX;
           cam.y = targetY;
           cam.zoom = targetZoom;
         } else {
-          cam.x += (targetX - cam.x) * 0.12;
-          cam.y += (targetY - cam.y) * 0.12;
-          cam.zoom += (targetZoom - cam.zoom) * 0.08;
+          cam.x += (targetX - cam.x) * 0.16;
+          cam.y += (targetY - cam.y) * 0.16;
+          cam.zoom += (targetZoom - cam.zoom) * 0.1;
         }
       }
 
@@ -687,7 +687,7 @@
       }
 
       function drawMinimap(track) {
-        const mw = 156;
+        const mw = 160;
         const mh = 96;
         const mx = canvas.width - mw - 14;
         const my = 14;
@@ -696,7 +696,7 @@
         const scale = Math.min(scaleX, scaleY);
 
         ctx.save();
-        ctx.fillStyle = 'rgba(7, 13, 25, 0.78)';
+        ctx.fillStyle = 'rgba(7, 13, 25, 0.8)';
         ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
@@ -727,24 +727,24 @@
       function drawScene() {
         const track = currentTrack();
 
-        // Fill full viewport with ground first
         ctx.fillStyle = track.grass;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        // Apply follow camera centered on player
         ctx.save();
         ctx.translate(canvas.width / 2, canvas.height / 2);
         ctx.scale(cam.zoom, cam.zoom);
         ctx.translate(-cam.x, -cam.y);
 
-        // Ground grid lines for strong motion sense while following
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
-        ctx.lineWidth = 1;
-        const gridStep = 80;
-        const startX = Math.floor((cam.x - canvas.width / cam.zoom) / gridStep) * gridStep;
-        const endX = Math.ceil((cam.x + canvas.width / cam.zoom) / gridStep) * gridStep;
-        const startY = Math.floor((cam.y - canvas.height / cam.zoom) / gridStep) * gridStep;
-        const endY = Math.ceil((cam.y + canvas.height / cam.zoom) / gridStep) * gridStep;
+        // Ground grid lines so camera movement is super clear
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = 1.2;
+        const gridStep = 70;
+        const halfW = (canvas.width / cam.zoom) * 0.75;
+        const halfH = (canvas.height / cam.zoom) * 0.75;
+        const startX = Math.floor((cam.x - halfW) / gridStep) * gridStep;
+        const endX = Math.ceil((cam.x + halfW) / gridStep) * gridStep;
+        const startY = Math.floor((cam.y - halfH) / gridStep) * gridStep;
+        const endY = Math.ceil((cam.y + halfH) / gridStep) * gridStep;
         for (let gx = startX; gx <= endX; gx += gridStep) {
           ctx.beginPath();
           ctx.moveTo(gx, startY);
@@ -760,7 +760,7 @@
 
         // Outer border & road surface
         ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = track.roadW + 14;
+        ctx.lineWidth = track.roadW + 16;
         ctx.beginPath();
         ctx.ellipse(track.cx, track.cy, track.rx, track.ry, 0, 0, Math.PI * 2);
         ctx.stroke();
@@ -774,7 +774,7 @@
         // Center racing line
         ctx.strokeStyle = 'rgba(248, 250, 252, 0.35)';
         ctx.lineWidth = 2.5;
-        ctx.setLineDash([16, 16]);
+        ctx.setLineDash([18, 18]);
         ctx.beginPath();
         ctx.ellipse(track.cx, track.cy, track.rx, track.ry, 0, 0, Math.PI * 2);
         ctx.stroke();
@@ -784,7 +784,7 @@
         const sfA = posToXY(-Math.PI / 2, -track.roadW / 2 + 8, track);
         const sfB = posToXY(-Math.PI / 2, track.roadW / 2 - 8, track);
         ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 7;
+        ctx.lineWidth = 8;
         ctx.beginPath();
         ctx.moveTo(sfA.x, sfA.y);
         ctx.lineTo(sfB.x, sfB.y);
@@ -795,7 +795,7 @@
           const bp = posToXY(ang, 0, track);
           ctx.fillStyle = '#fbbf24';
           ctx.beginPath();
-          ctx.arc(bp.x, bp.y, 11, 0, Math.PI * 2);
+          ctx.arc(bp.x, bp.y, 12, 0, Math.PI * 2);
           ctx.fill();
         });
 
@@ -810,17 +810,15 @@
 
           ctx.fillStyle = r.color;
           ctx.beginPath();
-          ctx.roundRect(-18, -10, 36, 20, 6);
+          ctx.roundRect(-20, -11, 40, 22, 6);
           ctx.fill();
 
           ctx.fillStyle = '#0f172a';
-          ctx.fillRect(2, -7, 9, 14);
+          ctx.fillRect(3, -7, 10, 14);
           ctx.restore();
         });
 
         ctx.restore();
-
-        // Corner minimap so you always see the full circuit
         drawMinimap(track);
       }
 
@@ -855,7 +853,7 @@
       function tickRace() {
         if (!raceActive) return;
         const track = currentTrack();
-        const maxLat = track.roadW / 2 - 16;
+        const maxLat = track.roadW / 2 - 18;
 
         racers.forEach((r) => {
           if (r.finished) return;
@@ -866,7 +864,7 @@
             else r.speed = Math.max(targetSpeed, r.speed - r.accel * 0.7);
 
             const steer = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
-            r.lat += steer * r.turnRate * 75;
+            r.lat += steer * r.turnRate * 82;
             if (r.lat < -maxLat) r.lat = -maxLat;
             if (r.lat > maxLat) r.lat = maxLat;
           } else {
@@ -877,14 +875,14 @@
 
           boostPadAngles.forEach((bpAngle) => {
             const diff = Math.abs(((r.angle - bpAngle + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
-            if (diff < 0.08 && Math.abs(r.lat) < 20) {
+            if (diff < 0.08 && Math.abs(r.lat) < 22) {
               r.speed = Math.min(r.maxSpeed * 1.32, r.speed + 0.25);
               if (r.isPlayer) totalPoints += 2;
             }
           });
 
           const prevAngle = r.angle;
-          const angularStep = r.speed / 280;
+          const angularStep = r.speed / 340;
           r.angle += angularStep;
           r.progress += angularStep / (Math.PI * 2);
 
@@ -1001,7 +999,7 @@
         cancelAnimationFrame(animFrame);
         document.getElementById('raceScreen').classList.remove('active');
         document.getElementById('garageScreen').classList.remove('hidden');
-        raceSub.textContent = '3 laps to win • Follow cam • Pick a mode and car';
+        raceSub.textContent = '3 laps to win • Follow Cam • Pick a mode and car';
       }
 
       window.addEventListener('keydown', (e) => {
