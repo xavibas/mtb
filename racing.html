@@ -354,13 +354,12 @@
     <div class="topbar">
       <div>
         <h1>Circuit Rush</h1>
-        <p id="raceSub">3 laps to win • Cork7 Cam (Press C) • Pick a mode and car</p>
+        <p id="raceSub">3 laps to win • First-Person Car View • Pick a mode and car</p>
       </div>
       <div class="pills">
         <span class="pill accent" id="lapPill">Lap: 1/3</span>
         <span class="pill gold" id="posPill">Pos: 1st</span>
         <span class="pill good" id="ptsPill">Points: 0</span>
-        <button class="btn" id="camModeBtn" type="button">Cam: Chase</button>
         <button class="btn" id="garageBtn" type="button">Garage / Modes</button>
         <a class="btn" href="./index.html">Hub</a>
       </div>
@@ -454,7 +453,7 @@
         </div>
 
         <div class="controls-bar">
-          <div>Steer: <strong>← / →</strong> or <strong>A / D</strong> • Gas/Boost: <strong>↑ / W</strong> or <strong>Space</strong> • Cam View: <strong>C</strong></div>
+          <div>Steer: <strong>← / →</strong> or <strong>A / D</strong> • Gas/Boost: <strong>↑ / W</strong> or <strong>Space</strong></div>
           <div class="row-inline">
             <button class="btn" id="padLeft" type="button">◀ Turn Left</button>
             <button class="btn gold" id="padBoost" type="button">⚡ Gas / Boost</button>
@@ -501,41 +500,34 @@
         apex: {
           name: 'Apex GT',
           color: '#ef4444',
-          maxSpeed: 5.4,
-          accel: 0.14,
-          turnRate: 0.042
+          maxSpeed: 5.5,
+          accel: 0.15,
+          turnRate: 0.044
         },
         drift: {
           name: 'Drift Pro',
           color: '#38bdf8',
-          maxSpeed: 4.55,
-          accel: 0.13,
-          turnRate: 0.068
+          maxSpeed: 4.65,
+          accel: 0.14,
+          turnRate: 0.072
         },
         balanced: {
           name: 'Balanced X',
           color: '#22c55e',
-          maxSpeed: 5.0,
-          accel: 0.135,
-          turnRate: 0.055
+          maxSpeed: 5.1,
+          accel: 0.145,
+          turnRate: 0.058
         }
       };
 
-      const CAM_MODES = [
-        { id: 'chase', label: 'Cam: Chase', baseZoom: 1.75, lookAhead: 105, followSpeed: 0.22, tiltGain: 0.045 },
-        { id: 'wide', label: 'Cam: Wide', baseZoom: 1.32, lookAhead: 75, followSpeed: 0.17, tiltGain: 0.025 },
-        { id: 'low', label: 'Cam: Low Rush', baseZoom: 2.1, lookAhead: 125, followSpeed: 0.26, tiltGain: 0.065 }
-      ];
-
       const GP_TRACKS = [
-        { name: 'Sunburst Loop', cx: 780, cy: 520, rx: 620, ry: 350, roadW: 136, grass: '#14532d' },
-        { name: 'Midnight Oval', cx: 780, cy: 520, rx: 660, ry: 320, roadW: 128, grass: '#1e293b' },
-        { name: 'Canyon Circuit', cx: 780, cy: 520, rx: 590, ry: 375, roadW: 132, grass: '#3f2e18' }
+        { name: 'Sunburst Ridge', skyTop: '#0f172a', skyBot: '#1e3a8a', ground: '#14532d', road: '#334155', curveAmp: 0.65, curveFreq: 2 },
+        { name: 'Midnight Highway', skyTop: '#050814', skyBot: '#1e1b4b', ground: '#1e293b', road: '#27303f', curveAmp: 0.85, curveFreq: 3 },
+        { name: 'Canyon Run', skyTop: '#1c1917', skyBot: '#7c2d12', ground: '#5c3a1e', road: '#3f3f46', curveAmp: 1.0, curveFreq: 2 }
       ];
 
       let selectedMode = 'free';
       let selectedCarKey = 'apex';
-      let camModeIdx = 0;
       let roomCode = makeRoomCode();
       let gpStage = 0;
       let gpSeriesPoints = 0;
@@ -543,9 +535,7 @@
       let raceActive = false;
       let animFrame = null;
 
-      // Cork7-inspired dynamic follow-camera state
-      const cam = { x: 780, y: 170, zoom: 1.75, tilt: 0 };
-
+      // Track position along lap (0 to 1 per lap) and lateral lane (-1 left to +1 right)
       const keys = { left: false, right: false, gas: false };
       const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('circuit_rush_friends_v1') : null;
 
@@ -572,45 +562,20 @@
       const lapPill = document.getElementById('lapPill');
       const posPill = document.getElementById('posPill');
       const ptsPill = document.getElementById('ptsPill');
-      const camModeBtn = document.getElementById('camModeBtn');
       const raceSub = document.getElementById('raceSub');
       const finishBanner = document.getElementById('finishBanner');
       const finishTitle = document.getElementById('finishTitle');
       const finishSummary = document.getElementById('finishSummary');
 
       let racers = [];
-      let boostPadAngles = [0.7, 2.5, 4.3];
-
-      function currentCamMode() {
-        return CAM_MODES[camModeIdx % CAM_MODES.length];
-      }
-
-      function cycleCamMode() {
-        camModeIdx = (camModeIdx + 1) % CAM_MODES.length;
-        camModeBtn.textContent = currentCamMode().label;
-        updateCamera(currentTrack(), false);
-        drawScene();
-      }
-
-      camModeBtn.addEventListener('click', cycleCamMode);
+      const boostPadPositions = [0.22, 0.55, 0.84];
 
       function currentTrack() {
         return GP_TRACKS[selectedMode === 'gp' ? gpStage % GP_TRACKS.length : 0];
       }
 
-      function posToXY(angle, lateralOffset, track) {
-        const rX = track.rx + lateralOffset;
-        const rY = track.ry + lateralOffset * 0.75;
-        return {
-          x: track.cx + Math.cos(angle) * rX,
-          y: track.cy + Math.sin(angle) * rY
-        };
-      }
-
-      function racerHeading(r, track) {
-        const tangentX = -Math.sin(r.angle) * (track.rx + r.lat);
-        const tangentY = Math.cos(r.angle) * (track.ry + r.lat * 0.75);
-        return Math.atan2(tangentY, tangentX);
+      function trackCurvatureAt(pos, track) {
+        return Math.sin(pos * Math.PI * 2 * track.curveFreq) * track.curveAmp;
       }
 
       function ordinal(n) {
@@ -631,11 +596,11 @@
             maxSpeed: spec.maxSpeed,
             accel: spec.accel,
             turnRate: spec.turnRate,
-            angle: -Math.PI / 2,
-            lat: -22,
+            lane: -0.25, // -1 to 1
             speed: 0,
             lap: 1,
-            progress: 0,
+            lapPos: 0, // 0..1 within current lap
+            progress: 0, // total laps + lapPos
             isPlayer: true,
             finished: false
           }
@@ -644,13 +609,13 @@
         if (selectedMode !== 'free') {
           const rivals = selectedMode === 'friends'
             ? [
-                { name: 'Friend 1', color: '#f59e0b', pace: 4.55, lat: 22 },
-                { name: 'Friend 2', color: '#a855f7', pace: 4.35, lat: -34 }
+                { name: 'Friend 1', color: '#f59e0b', pace: 4.55, lane: 0.25, startPos: 0.03 },
+                { name: 'Friend 2', color: '#a855f7', pace: 4.35, lane: -0.45, startPos: 0.06 }
               ]
             : [
-                { name: 'Viper AI', color: '#fbbf24', pace: 4.68, lat: 22 },
-                { name: 'Apex Bot', color: '#a855f7', pace: 4.48, lat: -34 },
-                { name: 'Drift Bot', color: '#ec4899', pace: 4.28, lat: 34 }
+                { name: 'Viper AI', color: '#fbbf24', pace: 4.68, lane: 0.25, startPos: 0.03 },
+                { name: 'Apex Bot', color: '#a855f7', pace: 4.48, lane: -0.45, startPos: 0.06 },
+                { name: 'Drift Bot', color: '#ec4899', pace: 4.28, lane: 0.45, startPos: 0.09 }
               ];
 
           rivals.forEach((r, idx) => {
@@ -661,11 +626,11 @@
               maxSpeed: r.pace,
               accel: 0.12,
               turnRate: 0.05,
-              angle: -Math.PI / 2 - (idx + 1) * 0.08,
-              lat: r.lat,
+              lane: r.lane,
               speed: 0,
               lap: 1,
-              progress: -(idx + 1) * 0.08,
+              lapPos: r.startPos,
+              progress: r.startPos,
               isPlayer: false,
               finished: false
             });
@@ -673,33 +638,6 @@
         }
 
         return list;
-      }
-
-      function updateCamera(track, snap) {
-        const player = racers.find((r) => r.isPlayer);
-        if (!player) return;
-        const mode = currentCamMode();
-        const pxy = posToXY(player.angle, player.lat, track);
-        const hdg = racerHeading(player, track);
-        const speedRatio = player.speed / Math.max(1, player.maxSpeed);
-        const steerInput = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
-
-        const targetX = pxy.x + Math.cos(hdg) * (mode.lookAhead + speedRatio * 24);
-        const targetY = pxy.y + Math.sin(hdg) * (mode.lookAhead + speedRatio * 24);
-        const targetZoom = mode.baseZoom + Math.min(0.28, speedRatio * 0.22);
-        const targetTilt = -steerInput * mode.tiltGain * (0.4 + speedRatio * 0.6);
-
-        if (snap) {
-          cam.x = targetX;
-          cam.y = targetY;
-          cam.zoom = targetZoom;
-          cam.tilt = targetTilt;
-        } else {
-          cam.x += (targetX - cam.x) * mode.followSpeed;
-          cam.y += (targetY - cam.y) * mode.followSpeed;
-          cam.zoom += (targetZoom - cam.zoom) * 0.14;
-          cam.tilt += (targetTilt - cam.tilt) * 0.18;
-        }
       }
 
       function updateHud() {
@@ -710,145 +648,184 @@
         const rank = sorted.findIndex((r) => r.isPlayer) + 1;
 
         lapPill.textContent = `Lap: ${Math.min(TARGET_LAPS, player.lap)}/${TARGET_LAPS}`;
-        posPill.textContent = selectedMode === 'free' ? 'Solo Lap' : `Pos: ${ordinal(rank)}`;
+        posPill.textContent = selectedMode === 'free' ? 'Solo Run' : `Pos: ${ordinal(rank)}`;
         ptsPill.textContent = `Points: ${Math.floor(totalPoints)}`;
-      }
-
-      function drawMinimap(track) {
-        const mw = 160;
-        const mh = 96;
-        const mx = canvas.width - mw - 14;
-        const my = 14;
-        const scaleX = (mw - 28) / (track.rx * 2);
-        const scaleY = (mh - 24) / (track.ry * 2);
-        const scale = Math.min(scaleX, scaleY);
-
-        ctx.save();
-        ctx.fillStyle = 'rgba(7, 13, 25, 0.8)';
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.roundRect(mx, my, mw, mh, 10);
-        ctx.fill();
-        ctx.stroke();
-
-        const mapCx = mx + mw / 2;
-        const mapCy = my + mh / 2;
-        ctx.strokeStyle = 'rgba(248, 250, 252, 0.45)';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.ellipse(mapCx, mapCy, track.rx * scale, track.ry * scale, 0, 0, Math.PI * 2);
-        ctx.stroke();
-
-        racers.forEach((r) => {
-          const xy = posToXY(r.angle, r.lat, track);
-          const dx = mapCx + (xy.x - track.cx) * scale;
-          const dy = mapCy + (xy.y - track.cy) * scale;
-          ctx.fillStyle = r.color;
-          ctx.beginPath();
-          ctx.arc(dx, dy, r.isPlayer ? 4.5 : 3, 0, Math.PI * 2);
-          ctx.fill();
-        });
-        ctx.restore();
       }
 
       function drawScene() {
         const track = currentTrack();
+        const player = racers.find((r) => r.isPlayer) || { lane: 0, lapPos: 0, speed: 0, color: '#ef4444' };
+        const w = canvas.width;
+        const h = canvas.height;
+        const horizonY = h * 0.44;
 
-        ctx.fillStyle = track.grass;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        // Sky gradient
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+        skyGrad.addColorStop(0, track.skyTop);
+        skyGrad.addColorStop(1, track.skyBot);
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, w, horizonY);
 
-        ctx.save();
-        ctx.translate(canvas.width / 2, canvas.height / 2);
-        ctx.rotate(cam.tilt);
-        ctx.scale(cam.zoom, cam.zoom);
-        ctx.translate(-cam.x, -cam.y);
-
-        // Ground grid lines for strong speed/motion feel
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-        ctx.lineWidth = 1.2;
-        const gridStep = 70;
-        const halfW = (canvas.width / cam.zoom) * 0.85;
-        const halfH = (canvas.height / cam.zoom) * 0.85;
-        const startX = Math.floor((cam.x - halfW) / gridStep) * gridStep;
-        const endX = Math.ceil((cam.x + halfW) / gridStep) * gridStep;
-        const startY = Math.floor((cam.y - halfH) / gridStep) * gridStep;
-        const endY = Math.ceil((cam.y + halfH) / gridStep) * gridStep;
-        for (let gx = startX; gx <= endX; gx += gridStep) {
+        // Distant hills / horizon markers
+        const hillShift = -trackCurvatureAt(player.lapPos, track) * 90 - player.lane * 45;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+        for (let i = -2; i <= 4; i++) {
+          const hx = ((i * 240 + hillShift) % (w + 480)) - 120;
           ctx.beginPath();
-          ctx.moveTo(gx, startY);
-          ctx.lineTo(gx, endY);
-          ctx.stroke();
-        }
-        for (let gy = startY; gy <= endY; gy += gridStep) {
-          ctx.beginPath();
-          ctx.moveTo(startX, gy);
-          ctx.lineTo(endX, gy);
-          ctx.stroke();
-        }
-
-        // Outer border & road surface
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = track.roadW + 16;
-        ctx.beginPath();
-        ctx.ellipse(track.cx, track.cy, track.rx, track.ry, 0, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.strokeStyle = '#334155';
-        ctx.lineWidth = track.roadW;
-        ctx.beginPath();
-        ctx.ellipse(track.cx, track.cy, track.rx, track.ry, 0, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // Center racing line
-        ctx.strokeStyle = 'rgba(248, 250, 252, 0.35)';
-        ctx.lineWidth = 2.5;
-        ctx.setLineDash([18, 18]);
-        ctx.beginPath();
-        ctx.ellipse(track.cx, track.cy, track.rx, track.ry, 0, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        // Start/finish line at top (-PI/2)
-        const sfA = posToXY(-Math.PI / 2, -track.roadW / 2 + 8, track);
-        const sfB = posToXY(-Math.PI / 2, track.roadW / 2 - 8, track);
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 8;
-        ctx.beginPath();
-        ctx.moveTo(sfA.x, sfA.y);
-        ctx.lineTo(sfB.x, sfB.y);
-        ctx.stroke();
-
-        // Boost pads
-        boostPadAngles.forEach((ang) => {
-          const bp = posToXY(ang, 0, track);
-          ctx.fillStyle = '#fbbf24';
-          ctx.beginPath();
-          ctx.arc(bp.x, bp.y, 12, 0, Math.PI * 2);
+          ctx.arc(hx, horizonY, 130, Math.PI, 0);
           ctx.fill();
-        });
+        }
 
-        // Racers
-        racers.forEach((r) => {
-          const xy = posToXY(r.angle, r.lat, track);
-          const heading = racerHeading(r, track);
+        // Ground below horizon
+        ctx.fillStyle = track.ground;
+        ctx.fillRect(0, horizonY, w, h - horizonY);
 
-          ctx.save();
-          ctx.translate(xy.x, xy.y);
-          ctx.rotate(heading);
+        // Draw road slices from far horizon down to bottom of screen
+        const steps = 90;
+        let curveAccum = 0;
 
-          ctx.fillStyle = r.color;
+        for (let i = steps; i >= 1; i--) {
+          const t1 = i / steps;
+          const t2 = (i - 1) / steps;
+
+          // Perspective depth mapping (0 near horizon, 1 at bottom of screen)
+          const p1 = Math.pow(1 - t1, 1.85);
+          const p2 = Math.pow(1 - t2, 1.85);
+
+          const y1 = horizonY + p1 * (h - horizonY);
+          const y2 = horizonY + p2 * (h - horizonY);
+
+          const roadHalfW1 = (18 + p1 * 340);
+          const roadHalfW2 = (18 + p2 * 340);
+
+          const worldLook1 = player.lapPos + t1 * 0.085;
+          const worldLook2 = player.lapPos + t2 * 0.085;
+
+          const curve1 = trackCurvatureAt(worldLook1, track) * 190 * (1 - p1);
+          const curve2 = trackCurvatureAt(worldLook2, track) * 190 * (1 - p2);
+
+          const centerX1 = w / 2 + curve1 - player.lane * roadHalfW1 * 0.65;
+          const centerX2 = w / 2 + curve2 - player.lane * roadHalfW2 * 0.65;
+
+          // Alternating rumble strips & road stripes
+          const stripeIndex = Math.floor((player.lapPos * 120) + (1 - t1) * 28);
+          const isAlt = stripeIndex % 2 === 0;
+
+          // Rumble curb
+          ctx.fillStyle = isAlt ? '#ef4444' : '#f8fafc';
           ctx.beginPath();
-          ctx.roundRect(-20, -11, 40, 22, 6);
+          ctx.moveTo(centerX1 - roadHalfW1 * 1.12, y1);
+          ctx.lineTo(centerX1 + roadHalfW1 * 1.12, y1);
+          ctx.lineTo(centerX2 + roadHalfW2 * 1.12, y2);
+          ctx.lineTo(centerX2 - roadHalfW2 * 1.12, y2);
+          ctx.closePath();
+          ctx.fill();
+
+          // Road surface
+          ctx.fillStyle = isAlt ? track.road : '#3b495e';
+          ctx.beginPath();
+          ctx.moveTo(centerX1 - roadHalfW1, y1);
+          ctx.lineTo(centerX1 + roadHalfW1, y1);
+          ctx.lineTo(centerX2 + roadHalfW2, y2);
+          ctx.lineTo(centerX2 - roadHalfW2, y2);
+          ctx.closePath();
+          ctx.fill();
+
+          // Start/finish banner line near lapPos 0 / 1
+          const distToLine = Math.min(
+            Math.abs(worldLook1 - Math.round(worldLook1)),
+            Math.abs(worldLook2 - Math.round(worldLook2))
+          );
+          if (distToLine < 0.004) {
+            ctx.fillStyle = '#fbbf24';
+            ctx.fillRect(centerX2 - roadHalfW2, y2 - 3, roadHalfW2 * 2, Math.max(4, (y1 - y2)));
+          }
+
+          // Center dashed line
+          if (stripeIndex % 4 < 2) {
+            ctx.fillStyle = 'rgba(248, 250, 252, 0.7)';
+            const dashW1 = Math.max(2, roadHalfW1 * 0.04);
+            const dashW2 = Math.max(2, roadHalfW2 * 0.04);
+            ctx.beginPath();
+            ctx.moveTo(centerX1 - dashW1, y1);
+            ctx.lineTo(centerX1 + dashW1, y1);
+            ctx.lineTo(centerX2 + dashW2, y2);
+            ctx.lineTo(centerX2 - dashW2, y2);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // Boost pads on road
+          boostPadPositions.forEach((bp) => {
+            const diff = (bp - player.lapPos + 1) % 1;
+            if (diff > t2 && diff <= t1) {
+              const padW = roadHalfW2 * 0.22;
+              const padH = Math.max(4, (y1 - y2) * 0.85);
+              ctx.fillStyle = '#fbbf24';
+              ctx.fillRect(centerX2 - padW / 2, y2, padW, padH);
+            }
+          });
+        }
+
+        // Draw rival cars ahead of player on the track
+        const rivalsAhead = racers
+          .filter((r) => !r.isPlayer)
+          .map((r) => {
+            const aheadDist = (r.progress - player.progress + TARGET_LAPS + 1) % (TARGET_LAPS + 1);
+            return { racer: r, aheadDist };
+          })
+          .filter((item) => item.aheadDist > 0.003 && item.aheadDist < 0.085)
+          .sort((a, b) => b.aheadDist - a.aheadDist);
+
+        rivalsAhead.forEach(({ racer, aheadDist }) => {
+          const normT = aheadDist / 0.085; // 1 = far, 0 = right ahead
+          const p = Math.pow(1 - normT, 1.85);
+          const ry = horizonY + p * (h - horizonY);
+          const roadHalfW = 18 + p * 340;
+          const curve = trackCurvatureAt(player.lapPos + aheadDist, track) * 190 * (1 - p);
+          const roadCenterX = w / 2 + curve - player.lane * roadHalfW * 0.65;
+          const carX = roadCenterX + racer.lane * roadHalfW * 0.72;
+          const carW = Math.max(14, p * 92);
+          const carH = Math.max(10, p * 56);
+
+          ctx.fillStyle = racer.color;
+          ctx.beginPath();
+          ctx.roundRect(carX - carW / 2, ry - carH, carW, carH, 5);
           ctx.fill();
 
           ctx.fillStyle = '#0f172a';
-          ctx.fillRect(3, -7, 10, 14);
-          ctx.restore();
+          ctx.fillRect(carX - carW * 0.32, ry - carH * 0.82, carW * 0.64, carH * 0.34);
         });
 
+        // First-person car hood / windshield frame at bottom of screen
+        const steerTilt = ((keys.right ? 1 : 0) - (keys.left ? 1 : 0)) * 18;
+        const speedBounce = Math.sin(performance.now() * 0.03) * (player.speed * 0.45);
+        const hoodTopY = h - 78 + speedBounce;
+
+        ctx.save();
+        ctx.fillStyle = '#090e1a';
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        ctx.lineTo(130 + steerTilt, hoodTopY);
+        ctx.lineTo(w - 130 + steerTilt, hoodTopY);
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fill();
+
+        // Colored hood stripe matching chosen car
+        ctx.fillStyle = player.color;
+        ctx.beginPath();
+        ctx.moveTo(270 + steerTilt, h);
+        ctx.lineTo(335 + steerTilt, hoodTopY + 12);
+        ctx.lineTo(w - 335 + steerTilt, hoodTopY + 12);
+        ctx.lineTo(w - 270 + steerTilt, h);
+        ctx.closePath();
+        ctx.fill();
+
+        // Top windshield visor
+        ctx.fillStyle = 'rgba(7, 13, 25, 0.78)';
+        ctx.fillRect(0, 0, w, 24);
         ctx.restore();
-        drawMinimap(track);
       }
 
       function completeRace(playerWon) {
@@ -882,7 +859,6 @@
       function tickRace() {
         if (!raceActive) return;
         const track = currentTrack();
-        const maxLat = track.roadW / 2 - 18;
 
         racers.forEach((r) => {
           if (r.finished) return;
@@ -893,39 +869,35 @@
             else r.speed = Math.max(targetSpeed, r.speed - r.accel * 0.7);
 
             const steer = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
-            r.lat += steer * r.turnRate * 82;
-            if (r.lat < -maxLat) r.lat = -maxLat;
-            if (r.lat > maxLat) r.lat = maxLat;
+            r.lane += steer * r.turnRate * 0.95;
+            if (r.lane < -0.92) r.lane = -0.92;
+            if (r.lane > 0.92) r.lane = 0.92;
           } else {
             r.speed = r.maxSpeed;
-            const desiredLat = Math.sin(r.angle * 2 + r.name.length) * (maxLat * 0.55);
-            r.lat += (desiredLat - r.lat) * 0.04;
+            const desiredLane = Math.sin(r.progress * Math.PI * 4 + r.name.length) * 0.52;
+            r.lane += (desiredLane - r.lane) * 0.04;
           }
 
-          boostPadAngles.forEach((bpAngle) => {
-            const diff = Math.abs(((r.angle - bpAngle + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
-            if (diff < 0.08 && Math.abs(r.lat) < 22) {
+          boostPadPositions.forEach((bp) => {
+            const diff = Math.abs(r.lapPos - bp);
+            if (diff < 0.015 && Math.abs(r.lane) < 0.35) {
               r.speed = Math.min(r.maxSpeed * 1.32, r.speed + 0.25);
               if (r.isPlayer) totalPoints += 2;
             }
           });
 
-          const prevAngle = r.angle;
-          const angularStep = r.speed / 340;
-          r.angle += angularStep;
-          r.progress += angularStep / (Math.PI * 2);
+          const step = r.speed / 1950;
+          const prevLapPos = r.lapPos;
+          r.lapPos += step;
+          r.progress += step;
 
-          const startAngle = -Math.PI / 2;
-          const prevLoops = Math.floor((prevAngle - startAngle) / (Math.PI * 2));
-          const nowLoops = Math.floor((r.angle - startAngle) / (Math.PI * 2));
-
-          if (nowLoops > prevLoops && r.progress > 0.5) {
+          if (r.lapPos >= 1) {
+            r.lapPos -= 1;
             if (r.lap >= TARGET_LAPS) {
               r.finished = true;
               if (r.isPlayer) {
                 const sorted = racers.slice().sort((a, b) => b.progress - a.progress);
                 const won = sorted[0] && sorted[0].isPlayer;
-                updateCamera(track, false);
                 drawScene();
                 completeRace(won);
                 return;
@@ -937,7 +909,6 @@
           }
         });
 
-        updateCamera(track, false);
         updateHud();
         drawScene();
         animFrame = requestAnimationFrame(tickRace);
@@ -957,9 +928,8 @@
           : selectedMode === 'friends'
             ? `Friends Room ${roomCode}`
             : 'Free Play';
-        raceSub.textContent = `${modeText} • ${CAR_SPECS[selectedCarKey].name} • Cork7 Cam (C) • 3 Laps to Win`;
+        raceSub.textContent = `${modeText} • ${CAR_SPECS[selectedCarKey].name} • First-Person View • 3 Laps to Win`;
 
-        updateCamera(track, true);
         updateHud();
         drawScene();
         cancelAnimationFrame(animFrame);
@@ -1028,7 +998,7 @@
         cancelAnimationFrame(animFrame);
         document.getElementById('raceScreen').classList.remove('active');
         document.getElementById('garageScreen').classList.remove('hidden');
-        raceSub.textContent = '3 laps to win • Cork7 Cam (Press C) • Pick a mode and car';
+        raceSub.textContent = '3 laps to win • First-Person Car View • Pick a mode and car';
       }
 
       window.addEventListener('keydown', (e) => {
@@ -1036,12 +1006,6 @@
         if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') keys.right = true;
         if (e.key === 'ArrowUp' || e.key.toLowerCase() === 'w' || e.key === ' ') {
           keys.gas = true;
-        }
-        if (e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey && !e.altKey) {
-          const tag = document.activeElement && document.activeElement.tagName;
-          if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
-            cycleCamMode();
-          }
         }
       });
 
@@ -1131,7 +1095,6 @@
       });
 
       racers = createRacers();
-      updateCamera(currentTrack(), true);
       updateHud();
       drawScene();
     })();
