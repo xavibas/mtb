@@ -3,486 +3,656 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Arcade Hub — Play 3D MTB Flow & Speed Draw</title>
+  <title>Speed Draw — Fast Sketch Showdown</title>
   <style>
     * { box-sizing: border-box; }
-    :root {
-      --bg-green: #67cf55;
-      --sidebar-bg: #eef7ec;
-      --card-bg: #142033;
-      --text-dark: #0f172a;
-      --text-light: #f8fafc;
-      --accent: #0284c7;
-      --gold: #f59e0b;
-    }
-
     body {
       margin: 0;
       min-height: 100vh;
-      background: var(--bg-green);
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      color: var(--text-dark);
-      display: flex;
-    }
-
-    /* Left Sidebar */
-    .sidebar {
-      width: 220px;
-      min-height: 100vh;
-      background: var(--sidebar-bg);
-      border-right: 3px solid rgba(15, 23, 42, 0.14);
-      padding: 16px 14px;
+      background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
+      color: #f8fafc;
+      font-family: 'Segoe UI', system-ui, sans-serif;
       display: flex;
       flex-direction: column;
+      align-items: center;
+      padding: 16px;
       gap: 14px;
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      overflow-y: auto;
-      flex-shrink: 0;
+      user-select: none;
     }
 
-    .logo-box {
-      background: #ffffff;
-      border: 2px solid #0f172a;
-      border-radius: 14px;
-      padding: 12px;
-      text-align: center;
-      box-shadow: 0 4px 0 #0f172a;
+    .topbar {
+      width: min(980px, 100%);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 12px 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
-    .logo-title {
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      background: linear-gradient(135deg, #38bdf8, #a855f7);
+      color: #090d16;
+      font-weight: 900;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.8px;
+    }
+    .brand h1 {
+      margin: 0;
       font-size: 20px;
       font-weight: 900;
-      letter-spacing: 0.4px;
-      color: #0f172a;
-      line-height: 1.05;
-    }
-    .logo-sub {
-      font-size: 10px;
-      font-weight: 800;
-      color: #16a34a;
-      letter-spacing: 1px;
-      margin-top: 4px;
     }
 
-    .search-input {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 10px;
-      border: 2px solid rgba(15, 23, 42, 0.2);
-      background: #ffffff;
-      color: #0f172a;
-      font-size: 13px;
-      font-weight: 700;
-      outline: none;
-    }
-    .search-input:focus {
-      border-color: var(--accent);
-    }
-
-    .filter-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .filter-btn {
-      width: 100%;
-      text-align: left;
-      padding: 8px 11px;
-      border-radius: 10px;
-      border: 1.5px solid rgba(15, 23, 42, 0.14);
-      background: #ffffff;
-      color: #0f172a;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .filter-btn.active {
-      background: #0f172a;
-      color: #ffffff;
-      border-color: #0f172a;
-    }
-
-    .promo-card {
-      background: linear-gradient(160deg, #1e293b, #090d16);
-      color: #ffffff;
-      border-radius: 14px;
-      padding: 14px 12px;
-      text-align: center;
-      border: 2px solid #0f172a;
-    }
-    .promo-card .tag {
-      display: inline-block;
-      background: #fbbf24;
-      color: #0f172a;
-      font-size: 10px;
-      font-weight: 900;
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-bottom: 6px;
-    }
-    .promo-card p {
-      margin: 0 0 10px;
-      font-size: 11px;
-      color: #cbd5e1;
-      line-height: 1.35;
-    }
-    .promo-btn {
-      width: 100%;
-      padding: 8px;
-      border-radius: 9px;
-      border: none;
-      background: #38bdf8;
-      color: #082f49;
-      font-size: 12px;
-      font-weight: 900;
-      cursor: pointer;
-    }
-
-    .side-foot {
-      margin-top: auto;
-      font-size: 11px;
-      font-weight: 700;
-      color: #334155;
-      text-align: center;
-    }
-
-    /* Main Grid Area */
-    .main-area {
-      flex: 1;
-      padding: 14px 16px 28px;
-      min-width: 0;
-    }
-
-    .top-strip {
+    .hud-stats {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-    .hub-heading {
-      background: rgba(255, 255, 255, 0.92);
-      border: 2px solid #0f172a;
-      border-radius: 10px;
-      padding: 6px 14px;
+      gap: 14px;
       font-size: 13px;
-      font-weight: 900;
-      color: #0f172a;
+      font-weight: 800;
     }
-
-    .game-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
-      grid-auto-flow: dense;
-      gap: 10px;
+    .pill {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 6px 12px;
+      border-radius: 10px;
     }
+    .cyan { color: #38bdf8; }
+    .gold { color: #fbbf24; }
+    .green { color: #4ade80; }
 
-    .tile {
-      position: relative;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 2.5px solid #0f172a;
-      background: var(--card-bg);
-      cursor: pointer;
-      aspect-ratio: 1 / 1;
-      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.55);
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    .prompt-bar {
+      width: min(980px, 100%);
       display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      padding: 10px;
-      color: #ffffff;
-      text-align: left;
+      gap: 12px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid rgba(56, 189, 248, 0.4);
+      border-radius: 16px;
+      padding: 12px 20px;
     }
-    .tile:hover {
-      transform: translateY(-3px) scale(1.015);
-      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.45);
-      z-index: 2;
-    }
-    .tile.wide {
-      grid-column: span 2;
-      aspect-ratio: 2 / 1;
-    }
-    .tile.hero {
-      grid-column: span 2;
-      grid-row: span 2;
-      aspect-ratio: auto;
-      min-height: 274px;
-    }
-
-    .tile-badge {
-      align-self: flex-start;
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      color: #fde047;
-      font-size: 9px;
-      font-weight: 900;
-      letter-spacing: 0.7px;
-      padding: 3px 7px;
-      border-radius: 999px;
+    .prompt-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #38bdf8;
       text-transform: uppercase;
     }
-
-    .tile-art {
-      font-size: 32px;
-      text-align: center;
-      line-height: 1;
-      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
-    }
-    .tile.hero .tile-art {
-      font-size: 58px;
-    }
-
-    .tile-footer {
-      background: linear-gradient(180deg, rgba(2, 6, 23, 0.15), rgba(2, 6, 23, 0.9));
-      margin: -10px;
-      margin-top: 0;
-      padding: 8px 10px 10px;
-    }
-    .tile-title {
-      font-size: 13px;
+    .prompt-word {
+      font-size: 24px;
       font-weight: 900;
-      line-height: 1.15;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
+      color: #f8fafc;
     }
-    .tile.hero .tile-title {
-      font-size: 22px;
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
     }
-    .tile-sub {
-      font-size: 10px;
+    .btn:active { transform: scale(0.96); }
+    .btn-primary { background: #38bdf8; color: #082f49; }
+    .btn-success { background: #4ade80; color: #052e16; }
+    .btn-warn { background: #fbbf24; color: #291d03; }
+    .btn-ghost {
+      background: rgba(30, 41, 59, 0.9);
       color: #e2e8f0;
-      opacity: 0.9;
-      margin-top: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
 
-    /* Player Overlay */
-    #playerModal {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.92);
-      z-index: 100;
-      display: none;
-      flex-direction: column;
-      padding: 12px;
-      gap: 10px;
+    .arena {
+      width: min(980px, 100%);
+      display: grid;
+      grid-template-columns: 1fr 250px;
+      gap: 14px;
     }
-    .player-bar {
+    @media (max-width: 780px) {
+      .arena { grid-template-columns: 1fr; }
+    }
+
+    .canvas-card {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 14px;
       display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #ffffff;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      touch-action: none;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    .tools {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: #0f172a;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 12px;
-      padding: 8px 14px;
-      color: #f8fafc;
     }
-    .player-title {
-      font-size: 15px;
-      font-weight: 900;
+    .swatches {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    .player-actions {
+    .swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .swatch.active {
+      transform: scale(1.18);
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px #38bdf8;
+    }
+    .size-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+    .action-group {
       display: flex;
       gap: 8px;
     }
-    .p-btn {
-      padding: 7px 12px;
-      border-radius: 8px;
-      border: none;
+
+    .sidebar {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sidebar h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      color: #fbbf24;
+    }
+    .racer-card {
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .racer-top {
+      display: flex;
+      justify-content: space-between;
       font-size: 12px;
       font-weight: 800;
-      cursor: pointer;
-      background: #1e293b;
+      margin-bottom: 6px;
+    }
+    .bar-bg {
+      height: 8px;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #4ade80);
+      transition: width 0.2s linear;
+    }
+    .hint-box {
+      margin-top: auto;
+      background: rgba(30, 41, 59, 0.55);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 11px;
+      color: #94a3b8;
+      line-height: 1.45;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-card {
+      width: min(440px, 100%);
+      background: #0f172a;
+      border: 2px solid #38bdf8;
+      border-radius: 18px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+    .modal-card h3 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 900;
+      color: #4ade80;
+    }
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .score-box {
+      background: rgba(30, 41, 59, 0.85);
+      border-radius: 12px;
+      padding: 10px 8px;
+    }
+    .score-box span {
+      display: block;
+      font-size: 10px;
+      font-weight: 800;
+      color: #94a3b8;
+    }
+    .score-box strong {
+      font-size: 18px;
       color: #f8fafc;
     }
-    .p-btn.primary { background: #38bdf8; color: #082f49; }
-    .p-btn.danger { background: #ef4444; color: #ffffff; }
-
-    #gameFrameWrap {
-      flex: 1;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 2px solid rgba(56, 189, 248, 0.4);
-      background: #090d16;
+    .standings {
+      text-align: left;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 12px;
     }
-    #gameFrame {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
+    .stand-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
-
-    @media (max-width: 720px) {
-      body { flex-direction: column; }
-      .sidebar {
-        width: 100%;
-        height: auto;
-        min-height: 0;
-        position: static;
-        border-right: none;
-        border-bottom: 3px solid rgba(15, 23, 42, 0.14);
-      }
-      .filter-list { flex-direction: row; flex-wrap: wrap; }
-      .filter-btn { width: auto; }
-      .promo-card, .side-foot { display: none; }
-    }
+    .stand-row:last-child { border-bottom: none; }
   </style>
 </head>
 <body>
-  <aside class="sidebar">
-    <div class="logo-box">
-      <div class="logo-title">ARCADE HUB</div>
-      <div class="logo-sub">ORIGINAL GAMES</div>
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-badge">ROBLOX STYLE</span>
+      <h1>SPEED DRAW</h1>
     </div>
-
-    <input id="searchInput" class="search-input" type="search" placeholder="Search games..." />
-
-    <div class="filter-list">
-      <button class="filter-btn active" data-cat="all" type="button">All Games</button>
-      <button class="filter-btn" data-cat="racing" type="button">Racing &amp; 3D</button>
-      <button class="filter-btn" data-cat="creative" type="button">Drawing &amp; Party</button>
+    <div class="hud-stats">
+      <div class="pill">TIME <span id="timerText" class="cyan">25.0s</span></div>
+      <div class="pill">ROUND <span id="roundText" class="gold">1</span></div>
+      <div class="pill">TOTAL <span id="totalScoreText" class="green">0</span></div>
     </div>
+  </div>
 
-    <div class="promo-card">
-      <span class="tag">NEW FEATURED</span>
-      <p>Jump straight into 3D MTB Flow or race the clock in Speed Draw.</p>
-      <button id="quickLaunchBtn" class="promo-btn" type="button">Play 3D MTB Flow</button>
+  <div class="prompt-bar">
+    <div>
+      <div class="prompt-label">Draw Fast Before Time Runs Out</div>
+      <div id="promptWord" class="prompt-word">LIGHTNING BOLT</div>
     </div>
-
-    <div class="side-foot">Your custom game hub</div>
-  </aside>
-
-  <main class="main-area">
-    <div class="top-strip">
-      <div class="hub-heading" id="countLabel">SHOWING 2 GAMES</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button id="btnNewPrompt" class="btn btn-warn" type="button">New Prompt</button>
+      <button id="btnSubmitEarly" class="btn btn-success" type="button">Finish Early (+Bonus)</button>
+      <button id="btnRestartRound" class="btn btn-primary" type="button">Restart Round</button>
     </div>
-    <div id="gameGrid" class="game-grid"></div>
-  </main>
+  </div>
 
-  <div id="playerModal">
-    <div class="player-bar">
-      <div class="player-title" id="activeGameTitle">Game Title</div>
-      <div class="player-actions">
-        <button id="btnReloadGame" class="p-btn" type="button">Restart</button>
-        <button id="btnFullscreenGame" class="p-btn primary" type="button">Fullscreen</button>
-        <button id="btnCloseGame" class="p-btn danger" type="button">Close</button>
+  <div class="arena">
+    <div class="canvas-card">
+      <div class="canvas-wrap">
+        <canvas id="drawCanvas" width="800" height="500"></canvas>
+      </div>
+      <div class="tools">
+        <div class="swatches" id="swatchContainer"></div>
+        <div class="size-group">
+          <span>Brush</span>
+          <input id="brushSize" type="range" min="3" max="28" value="8" />
+          <span id="brushVal">8px</span>
+        </div>
+        <div class="action-group">
+          <button id="btnUndo" class="btn btn-ghost" type="button">Undo</button>
+          <button id="btnClear" class="btn btn-ghost" type="button">Clear</button>
+        </div>
       </div>
     </div>
-    <div id="gameFrameWrap">
-      <iframe id="gameFrame" title="Game Player"></iframe>
+
+    <aside class="sidebar">
+      <h2>LIVE ARTISTS</h2>
+      <div class="racer-card">
+        <div class="racer-top">
+          <span class="cyan">YOU</span>
+          <span id="youPct">0%</span>
+        </div>
+        <div class="bar-bg"><div id="youBar" class="bar-fill"></div></div>
+      </div>
+      <div id="botCards"></div>
+      <div class="hint-box">
+        <strong>Tip:</strong> Fill in clear shapes fast and hit <strong>Finish Early</strong> once your sketch looks recognizable to bank extra speed points!
+      </div>
+    </aside>
+  </div>
+
+  <div id="resultModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 id="resultHeadline">ROUND COMPLETE!</h3>
+      <p id="resultSub" style="margin:0;font-size:13px;color:#94a3b8;">Prompt: LIGHTNING BOLT</p>
+      <div class="score-grid">
+        <div class="score-box"><span>SKETCH</span><strong id="resCoverage">0%</strong></div>
+        <div class="score-box"><span>TIME LEFT</span><strong id="resTime">0.0s</strong></div>
+        <div class="score-box"><span>ROUND PTS</span><strong id="resPts">+0</strong></div>
+      </div>
+      <div id="standingsBox" class="standings"></div>
+      <button id="btnNextRound" class="btn btn-success" style="width:100%;padding:12px;" type="button">Next Round</button>
     </div>
   </div>
 
   <script>
-    const GAMES = [
-      {
-        id: 'mtb',
-        title: '3D MTB Flow',
-        sub: 'Downhill, Tricks, Checkpoints & Rooms',
-        cat: 'racing',
-        size: 'hero',
-        icon: '🚵',
-        gradient: 'linear-gradient(135deg, #0284c7, #1e1b4b)',
-        badge: 'YOUR 3D GAME',
-        url: 'mtb.html'
-      },
-      {
-        id: 'speed-draw',
-        title: 'Speed Draw',
-        sub: 'Fast Sketch Showdown vs Rival Bots',
-        cat: 'creative',
-        size: 'wide',
-        icon: '🎨',
-        gradient: 'linear-gradient(135deg, #9333ea, #db2777)',
-        badge: 'NEW GAME',
-        url: 'roblox.html'
-      }
+    const PROMPTS = [
+      'LIGHTNING BOLT',
+      'SMILEY FACE',
+      'MOUNTAIN PEAK',
+      'ROCKET SHIP',
+      'HEART',
+      'PINE TREE',
+      'CROWN',
+      'SLICE OF PIZZA',
+      'SUN & CLOUDS',
+      'GUITAR'
     ];
 
-    const gameGrid = document.getElementById('gameGrid');
-    const searchInput = document.getElementById('searchInput');
-    const countLabel = document.getElementById('countLabel');
-    const filterBtns = document.querySelectorAll('.filter-btn');
-    const playerModal = document.getElementById('playerModal');
-    const gameFrame = document.getElementById('gameFrame');
-    const gameFrameWrap = document.getElementById('gameFrameWrap');
-    const activeGameTitle = document.getElementById('activeGameTitle');
+    const COLORS = ['#0f172a', '#ef4444', '#f97316', '#eab308', '#22c55e', '#38bdf8', '#a855f7', '#ec4899'];
 
-    let selectedCat = 'all';
-    let currentGame = null;
+    const canvas = document.getElementById('drawCanvas');
+    const ctx = canvas.getContext('2d');
+    const swatchContainer = document.getElementById('swatchContainer');
+    const brushSizeInput = document.getElementById('brushSize');
+    const brushVal = document.getElementById('brushVal');
+    const timerText = document.getElementById('timerText');
+    const roundText = document.getElementById('roundText');
+    const totalScoreText = document.getElementById('totalScoreText');
+    const promptWord = document.getElementById('promptWord');
+    const youPct = document.getElementById('youPct');
+    const youBar = document.getElementById('youBar');
+    const botCardsEl = document.getElementById('botCards');
+    const resultModal = document.getElementById('resultModal');
 
-    function renderGrid() {
-      const q = searchInput.value.trim().toLowerCase();
-      const filtered = GAMES.filter((g) => {
-        const matchesCat = selectedCat === 'all' || g.cat === selectedCat;
-        const matchesQuery = !q || g.title.toLowerCase().includes(q) || g.sub.toLowerCase().includes(q);
-        return matchesCat && matchesQuery;
-      });
+    const ROUND_DURATION = 25.0;
+    let currentColor = COLORS[0];
+    let currentSize = 8;
+    let drawing = false;
+    let history = [];
+    let timeLeft = ROUND_DURATION;
+    let roundNum = 1;
+    let totalScore = 0;
+    let roundEnded = false;
+    let lastTick = performance.now();
 
-      countLabel.textContent = `SHOWING ${filtered.length} ${filtered.length === 1 ? 'GAME' : 'GAMES'}`;
-      gameGrid.innerHTML = '';
+    const bots = [
+      { name: 'PixelBot', progress: 0, rate: 4.4, score: 0 },
+      { name: 'SketchFox', progress: 0, rate: 3.7, score: 0 },
+      { name: 'InkWolf', progress: 0, rate: 5.1, score: 0 }
+    ];
 
-      filtered.forEach((g) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `tile ${g.size || ''}`;
-        btn.style.background = g.gradient;
-        btn.innerHTML = `
-          <span class="tile-badge">${g.badge}</span>
-          <div class="tile-art">${g.icon}</div>
-          <div class="tile-footer">
-            <div class="tile-title">${g.title}</div>
-            <div class="tile-sub">${g.sub}</div>
+    function renderBotCards() {
+      botCardsEl.innerHTML = bots
+        .map((b, idx) => `
+          <div class="racer-card" style="margin-bottom:8px;">
+            <div class="racer-top">
+              <span>${b.name}</span>
+              <span id="botPct_${idx}">0%</span>
+            </div>
+            <div class="bar-bg"><div id="botBar_${idx}" class="bar-fill"></div></div>
           </div>
-        `;
-        btn.addEventListener('click', () => openGame(g));
-        gameGrid.appendChild(btn);
+        `)
+        .join('');
+    }
+
+    function buildSwatches() {
+      swatchContainer.innerHTML = '';
+      COLORS.forEach((hex, idx) => {
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'swatch' + (idx === 0 ? ' active' : '');
+        el.style.background = hex;
+        el.title = hex;
+        el.addEventListener('click', () => {
+          currentColor = hex;
+          document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+          el.classList.add('active');
+        });
+        swatchContainer.appendChild(el);
       });
     }
 
-    function openGame(game) {
-      currentGame = game;
-      activeGameTitle.textContent = `${game.icon} ${game.title}`;
-      gameFrame.src = game.url;
-      playerModal.style.display = 'flex';
-      setTimeout(() => gameFrame.focus(), 50);
-    }
-
-    document.getElementById('btnReloadGame').addEventListener('click', () => {
-      if (!currentGame) return;
-      gameFrame.src = currentGame.url;
+    brushSizeInput.addEventListener('input', () => {
+      currentSize = Number(brushSizeInput.value);
+      brushVal.textContent = `${currentSize}px`;
     });
 
-    document.getElementById('btnFullscreenGame').addEventListener('click', () => {
-      if (gameFrameWrap.requestFullscreen) {
-        gameFrameWrap.requestFullscreen();
+    function clearCanvas(saveSnap = true) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      if (saveSnap) {
+        history = [ctx.getImageData(0, 0, canvas.width, canvas.height)];
+      }
+      updatePlayerProgress();
+    }
+
+    function snapshotCanvas() {
+      if (history.length > 25) history.shift();
+      history.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+    }
+
+    document.getElementById('btnUndo').addEventListener('click', () => {
+      if (history.length > 1) {
+        history.pop();
+        ctx.putImageData(history[history.length - 1], 0, 0);
+        updatePlayerProgress();
       }
     });
 
-    document.getElementById('btnCloseGame').addEventListener('click', () => {
-      playerModal.style.display = 'none';
-      gameFrame.src = 'about:blank';
-      currentGame = null;
-    });
+    document.getElementById('btnClear').addEventListener('click', () => clearCanvas(true));
 
-    document.getElementById('quickLaunchBtn').addEventListener('click', () => {
-      openGame(GAMES[0]);
-    });
+    function getPointerPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * canvas.width,
+        y: ((clientY - rect.top) / rect.height) * canvas.height
+      };
+    }
 
-    searchInput.addEventListener('input', renderGrid);
+    function startStroke(e) {
+      if (roundEnded) return;
+      e.preventDefault();
+      drawing = true;
+      const pos = getPointerPos(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = currentColor;
+      ctx.lineWidth = currentSize;
+    }
 
-    filterBtns.forEach((b) => {
-      b.addEventListener('click', () => {
-        selectedCat = b.dataset.cat;
-        filterBtns.forEach((x) => x.classList.remove('active'));
-        b.classList.add('active');
-        renderGrid();
+    function moveStroke(e) {
+      if (!drawing || roundEnded) return;
+      e.preventDefault();
+      const pos = getPointerPos(e);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+      updatePlayerProgress();
+    }
+
+    function endStroke() {
+      if (!drawing) return;
+      drawing = false;
+      ctx.closePath();
+      snapshotCanvas();
+      updatePlayerProgress();
+    }
+
+    canvas.addEventListener('mousedown', startStroke);
+    window.addEventListener('mousemove', moveStroke);
+    window.addEventListener('mouseup', endStroke);
+    canvas.addEventListener('touchstart', startStroke, { passive: false });
+    window.addEventListener('touchmove', moveStroke, { passive: false });
+    window.addEventListener('touchend', endStroke);
+
+    function computeCoveragePercent() {
+      const img = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let nonWhite = 0;
+      const stride = 16;
+      let sampled = 0;
+      for (let i = 0; i < img.length; i += 4 * stride) {
+        sampled++;
+        if (img[i] < 245 || img[i + 1] < 245 || img[i + 2] < 245) {
+          nonWhite++;
+        }
+      }
+      return Math.min(100, Math.round((nonWhite / sampled) * 320));
+    }
+
+    let playerProgress = 0;
+    function updatePlayerProgress() {
+      playerProgress = computeCoveragePercent();
+      youPct.textContent = `${playerProgress}%`;
+      youBar.style.width = `${playerProgress}%`;
+    }
+
+    function pickRandomPrompt() {
+      const next = PROMPTS[Math.floor(Math.random() * PROMPTS.length)];
+      promptWord.textContent = next;
+    }
+
+    function startRound(keepRoundNum = true) {
+      if (!keepRoundNum) roundNum = 1;
+      roundEnded = false;
+      timeLeft = ROUND_DURATION;
+      resultModal.style.display = 'none';
+      roundText.textContent = String(roundNum);
+      timerText.textContent = `${timeLeft.toFixed(1)}s`;
+      pickRandomPrompt();
+      clearCanvas(true);
+
+      bots.forEach((b) => {
+        b.progress = 0;
+        b.rate = 3.2 + Math.random() * 2.6;
       });
+    }
+
+    function finishRound() {
+      if (roundEnded) return;
+      roundEnded = true;
+      drawing = false;
+
+      const coverage = computeCoveragePercent();
+      const timeBonus = Math.round(timeLeft * 12);
+      const sketchPts = coverage * 8;
+      const roundPts = sketchPts + timeBonus;
+      totalScore += roundPts;
+      totalScoreText.textContent = String(totalScore);
+
+      bots.forEach((b) => {
+        const botRound = Math.round(b.progress * 8 + Math.random() * 140);
+        b.score += botRound;
+      });
+
+      const standings = [
+        { name: 'YOU', pts: totalScore, isYou: true },
+        ...bots.map((b) => ({ name: b.name, pts: b.score, isYou: false }))
+      ].sort((a, b) => b.pts - a.pts);
+
+      const rank = standings.findIndex((s) => s.isYou) + 1;
+      const suffix = rank === 1 ? 'ST' : rank === 2 ? 'ND' : rank === 3 ? 'RD' : 'TH';
+
+      document.getElementById('resultHeadline').textContent = `${rank}${suffix} PLACE THIS ROUND!`;
+      document.getElementById('resultSub').textContent = `Prompt: ${promptWord.textContent}`;
+      document.getElementById('resCoverage').textContent = `${coverage}%`;
+      document.getElementById('resTime').textContent = `${timeLeft.toFixed(1)}s`;
+      document.getElementById('resPts').textContent = `+${roundPts}`;
+
+      document.getElementById('standingsBox').innerHTML = standings
+        .map((s, i) => `
+          <div class="stand-row" style="${s.isYou ? 'color:#38bdf8;font-weight:800;' : ''}">
+            <span>#${i + 1} ${s.name}</span>
+            <span>${s.pts} PTS</span>
+          </div>
+        `)
+        .join('');
+
+      resultModal.style.display = 'flex';
+    }
+
+    document.getElementById('btnNewPrompt').addEventListener('click', pickRandomPrompt);
+    document.getElementById('btnSubmitEarly').addEventListener('click', finishRound);
+    document.getElementById('btnRestartRound').addEventListener('click', () => startRound(true));
+    document.getElementById('btnNextRound').addEventListener('click', () => {
+      roundNum += 1;
+      startRound(true);
     });
 
-    renderGrid();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTick) / 1000);
+      lastTick = now;
+
+      if (!roundEnded) {
+        timeLeft = Math.max(0, timeLeft - dt);
+        timerText.textContent = `${timeLeft.toFixed(1)}s`;
+
+        bots.forEach((b, idx) => {
+          b.progress = Math.min(100, b.progress + b.rate * dt);
+          const pctEl = document.getElementById(`botPct_${idx}`);
+          const barEl = document.getElementById(`botBar_${idx}`);
+          if (pctEl) pctEl.textContent = `${Math.round(b.progress)}%`;
+          if (barEl) barEl.style.width = `${b.progress}%`;
+        });
+
+        if (timeLeft <= 0) {
+          finishRound();
+        }
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    buildSwatches();
+    renderBotCards();
+    startRound(false);
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>
