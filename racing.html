@@ -354,12 +354,13 @@
     <div class="topbar">
       <div>
         <h1>Circuit Rush</h1>
-        <p id="raceSub">3 laps to win • Follow Cam • Pick a mode and car</p>
+        <p id="raceSub">3 laps to win • Cork7 Cam (Press C) • Pick a mode and car</p>
       </div>
       <div class="pills">
         <span class="pill accent" id="lapPill">Lap: 1/3</span>
         <span class="pill gold" id="posPill">Pos: 1st</span>
         <span class="pill good" id="ptsPill">Points: 0</span>
+        <button class="btn" id="camModeBtn" type="button">Cam: Chase</button>
         <button class="btn" id="garageBtn" type="button">Garage / Modes</button>
         <a class="btn" href="./index.html">Hub</a>
       </div>
@@ -453,7 +454,7 @@
         </div>
 
         <div class="controls-bar">
-          <div>Steer: <strong>← / →</strong> or <strong>A / D</strong> • Throttle/Boost: <strong>↑ / W</strong> or <strong>Space</strong></div>
+          <div>Steer: <strong>← / →</strong> or <strong>A / D</strong> • Gas/Boost: <strong>↑ / W</strong> or <strong>Space</strong> • Cam View: <strong>C</strong></div>
           <div class="row-inline">
             <button class="btn" id="padLeft" type="button">◀ Turn Left</button>
             <button class="btn gold" id="padBoost" type="button">⚡ Gas / Boost</button>
@@ -520,6 +521,12 @@
         }
       };
 
+      const CAM_MODES = [
+        { id: 'chase', label: 'Cam: Chase', baseZoom: 1.75, lookAhead: 105, followSpeed: 0.22, tiltGain: 0.045 },
+        { id: 'wide', label: 'Cam: Wide', baseZoom: 1.32, lookAhead: 75, followSpeed: 0.17, tiltGain: 0.025 },
+        { id: 'low', label: 'Cam: Low Rush', baseZoom: 2.1, lookAhead: 125, followSpeed: 0.26, tiltGain: 0.065 }
+      ];
+
       const GP_TRACKS = [
         { name: 'Sunburst Loop', cx: 780, cy: 520, rx: 620, ry: 350, roadW: 136, grass: '#14532d' },
         { name: 'Midnight Oval', cx: 780, cy: 520, rx: 660, ry: 320, roadW: 128, grass: '#1e293b' },
@@ -528,6 +535,7 @@
 
       let selectedMode = 'free';
       let selectedCarKey = 'apex';
+      let camModeIdx = 0;
       let roomCode = makeRoomCode();
       let gpStage = 0;
       let gpSeriesPoints = 0;
@@ -535,8 +543,8 @@
       let raceActive = false;
       let animFrame = null;
 
-      // Close follow-camera state
-      const cam = { x: 780, y: 170, zoom: 1.65 };
+      // Cork7-inspired dynamic follow-camera state
+      const cam = { x: 780, y: 170, zoom: 1.75, tilt: 0 };
 
       const keys = { left: false, right: false, gas: false };
       const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('circuit_rush_friends_v1') : null;
@@ -564,6 +572,7 @@
       const lapPill = document.getElementById('lapPill');
       const posPill = document.getElementById('posPill');
       const ptsPill = document.getElementById('ptsPill');
+      const camModeBtn = document.getElementById('camModeBtn');
       const raceSub = document.getElementById('raceSub');
       const finishBanner = document.getElementById('finishBanner');
       const finishTitle = document.getElementById('finishTitle');
@@ -571,6 +580,19 @@
 
       let racers = [];
       let boostPadAngles = [0.7, 2.5, 4.3];
+
+      function currentCamMode() {
+        return CAM_MODES[camModeIdx % CAM_MODES.length];
+      }
+
+      function cycleCamMode() {
+        camModeIdx = (camModeIdx + 1) % CAM_MODES.length;
+        camModeBtn.textContent = currentCamMode().label;
+        updateCamera(currentTrack(), false);
+        drawScene();
+      }
+
+      camModeBtn.addEventListener('click', cycleCamMode);
 
       function currentTrack() {
         return GP_TRACKS[selectedMode === 'gp' ? gpStage % GP_TRACKS.length : 0];
@@ -656,21 +678,27 @@
       function updateCamera(track, snap) {
         const player = racers.find((r) => r.isPlayer);
         if (!player) return;
+        const mode = currentCamMode();
         const pxy = posToXY(player.angle, player.lat, track);
         const hdg = racerHeading(player, track);
-        const lookAhead = 85;
-        const targetX = pxy.x + Math.cos(hdg) * lookAhead;
-        const targetY = pxy.y + Math.sin(hdg) * lookAhead;
-        const targetZoom = 1.62 + Math.min(0.24, (player.speed / Math.max(1, player.maxSpeed)) * 0.18);
+        const speedRatio = player.speed / Math.max(1, player.maxSpeed);
+        const steerInput = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+
+        const targetX = pxy.x + Math.cos(hdg) * (mode.lookAhead + speedRatio * 24);
+        const targetY = pxy.y + Math.sin(hdg) * (mode.lookAhead + speedRatio * 24);
+        const targetZoom = mode.baseZoom + Math.min(0.28, speedRatio * 0.22);
+        const targetTilt = -steerInput * mode.tiltGain * (0.4 + speedRatio * 0.6);
 
         if (snap) {
           cam.x = targetX;
           cam.y = targetY;
           cam.zoom = targetZoom;
+          cam.tilt = targetTilt;
         } else {
-          cam.x += (targetX - cam.x) * 0.16;
-          cam.y += (targetY - cam.y) * 0.16;
-          cam.zoom += (targetZoom - cam.zoom) * 0.1;
+          cam.x += (targetX - cam.x) * mode.followSpeed;
+          cam.y += (targetY - cam.y) * mode.followSpeed;
+          cam.zoom += (targetZoom - cam.zoom) * 0.14;
+          cam.tilt += (targetTilt - cam.tilt) * 0.18;
         }
       }
 
@@ -732,15 +760,16 @@
 
         ctx.save();
         ctx.translate(canvas.width / 2, canvas.height / 2);
+        ctx.rotate(cam.tilt);
         ctx.scale(cam.zoom, cam.zoom);
         ctx.translate(-cam.x, -cam.y);
 
-        // Ground grid lines so camera movement is super clear
+        // Ground grid lines for strong speed/motion feel
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
         ctx.lineWidth = 1.2;
         const gridStep = 70;
-        const halfW = (canvas.width / cam.zoom) * 0.75;
-        const halfH = (canvas.height / cam.zoom) * 0.75;
+        const halfW = (canvas.width / cam.zoom) * 0.85;
+        const halfH = (canvas.height / cam.zoom) * 0.85;
         const startX = Math.floor((cam.x - halfW) / gridStep) * gridStep;
         const endX = Math.ceil((cam.x + halfW) / gridStep) * gridStep;
         const startY = Math.floor((cam.y - halfH) / gridStep) * gridStep;
@@ -928,7 +957,7 @@
           : selectedMode === 'friends'
             ? `Friends Room ${roomCode}`
             : 'Free Play';
-        raceSub.textContent = `${modeText} • ${CAR_SPECS[selectedCarKey].name} • Follow Cam • 3 Laps to Win`;
+        raceSub.textContent = `${modeText} • ${CAR_SPECS[selectedCarKey].name} • Cork7 Cam (C) • 3 Laps to Win`;
 
         updateCamera(track, true);
         updateHud();
@@ -999,7 +1028,7 @@
         cancelAnimationFrame(animFrame);
         document.getElementById('raceScreen').classList.remove('active');
         document.getElementById('garageScreen').classList.remove('hidden');
-        raceSub.textContent = '3 laps to win • Follow Cam • Pick a mode and car';
+        raceSub.textContent = '3 laps to win • Cork7 Cam (Press C) • Pick a mode and car';
       }
 
       window.addEventListener('keydown', (e) => {
@@ -1007,6 +1036,12 @@
         if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') keys.right = true;
         if (e.key === 'ArrowUp' || e.key.toLowerCase() === 'w' || e.key === ' ') {
           keys.gas = true;
+        }
+        if (e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          const tag = document.activeElement && document.activeElement.tagName;
+          if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+            cycleCamMode();
+          }
         }
       });
 
