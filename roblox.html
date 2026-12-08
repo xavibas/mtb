@@ -15,7 +15,6 @@
       --accent: #38bdf8;
       --gold: #fbbf24;
       --good: #22c55e;
-      --warn: #f97316;
     }
 
     * { box-sizing: border-box; }
@@ -51,7 +50,6 @@
       margin: 0;
       font-size: 22px;
       font-weight: 900;
-      letter-spacing: 0.3px;
     }
 
     .brand p {
@@ -95,16 +93,11 @@
       font-size: 13px;
       font-weight: 800;
       cursor: pointer;
-      transition: transform 0.08s ease, filter 0.15s ease, border-color 0.15s ease;
     }
 
     .btn:hover {
       filter: brightness(1.08);
       border-color: rgba(255, 255, 255, 0.35);
-    }
-
-    .btn:active {
-      transform: scale(0.98);
     }
 
     .btn.primary {
@@ -134,12 +127,6 @@
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 16px;
-    }
-
     .mode-box {
       background: var(--panel-2);
       border: 1px solid var(--border);
@@ -159,7 +146,7 @@
       margin: 10px 0 5px;
     }
 
-    input[type="text"], input[type="password"], select {
+    input[type="text"], input[type="password"] {
       width: 100%;
       background: #09101d;
       color: var(--text);
@@ -201,6 +188,12 @@
       border-color: var(--accent);
     }
 
+    .party-panel {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
     .party-code-badge {
       display: inline-block;
       background: rgba(251, 191, 36, 0.14);
@@ -209,7 +202,7 @@
       padding: 6px 12px;
       border-radius: 8px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 900;
       letter-spacing: 1px;
     }
@@ -230,7 +223,6 @@
       font-weight: 700;
     }
 
-    /* Arena Layout */
     .arena {
       display: none;
     }
@@ -276,7 +268,6 @@
       border-radius: 14px;
       overflow: hidden;
       border: 3px solid rgba(255, 255, 255, 0.25);
-      position: relative;
     }
 
     canvas#drawCanvas {
@@ -314,7 +305,6 @@
       transform: scale(1.08);
     }
 
-    /* Judging & Voting */
     .entries-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
@@ -334,7 +324,6 @@
 
     .entry-card.winner {
       border-color: var(--gold);
-      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.25);
     }
 
     .entry-card img {
@@ -355,7 +344,6 @@
       display: none !important;
     }
 
-    /* Admin Panel (Password: 2405) */
     #adminToggleBtn {
       position: fixed;
       bottom: 16px;
@@ -419,7 +407,7 @@
     <div class="topbar">
       <div class="brand">
         <h1>Speed Draw Studio</h1>
-        <p id="statusSub">Pick Solo vs Bots or Friends Party Mode to begin</p>
+        <p id="statusSub">Pick bot difficulty and start a round</p>
       </div>
       <div class="hud-pills">
         <span class="pill" id="modeBadge">Mode: Lobby</span>
@@ -429,60 +417,24 @@
       </div>
     </div>
 
-    <!-- LOBBY & TIMER VOTE -->
     <section class="card" id="lobbyScreen">
-      <div class="grid-2">
-        <!-- SOLO VS BOTS -->
-        <div class="mode-box">
-          <h2>Solo vs Bots</h2>
-          <p style="color:var(--muted);font-size:13px;margin:0 0 10px;">
-            Draw against bots and let the AI judge accuracy, detail, and style.
-          </p>
-          <label for="soloNameInput">Your Name</label>
-          <input id="soloNameInput" type="text" value="Player 1" maxlength="18" />
-
-          <label>Bot Difficulty</label>
-          <div class="choice-group" id="botDiffGroup">
-            <button class="choice-btn" data-diff="easy" type="button">Easy (Messy)</button>
-            <button class="choice-btn active" data-diff="medium" type="button">Medium (Alright)</button>
-            <button class="choice-btn" data-diff="hard" type="button">Hard (Sharp)</button>
-          </div>
-        </div>
-
-        <!-- FRIENDS PARTY MODE -->
-        <div class="mode-box">
-          <h2>Friends Party Mode</h2>
-          <p style="color:var(--muted);font-size:13px;margin:0 0 10px;">
-            Make a party code or join one with a code, add friends in the room, and vote who drew best.
-          </p>
-
-          <div class="row-inline">
-            <span class="party-code-badge" id="partyCodeDisplay">DRAW-4821</span>
-            <button class="btn" id="newCodeBtn" type="button">New Code</button>
-          </div>
-
-          <label for="joinCodeInput">Enter a Party Code to Join</label>
-          <div class="row-inline">
-            <input id="joinCodeInput" type="text" placeholder="e.g. DRAW-4821" maxlength="14" style="flex:1;" />
-            <button class="btn" id="joinCodeBtn" type="button">Join Code</button>
-          </div>
-
-          <label for="friendNameInput">Add Friend to Party</label>
-          <div class="row-inline">
-            <input id="friendNameInput" type="text" placeholder="Friend's name..." maxlength="18" style="flex:1;" />
-            <button class="btn" id="addFriendBtn" type="button">Add Friend</button>
-          </div>
-
-          <div class="player-list" id="partyPlayersList"></div>
-        </div>
-      </div>
-
-      <!-- ROUND TIMER VOTE -->
-      <div class="mode-box" style="margin-top:16px;">
-        <h3>Vote for Round Time</h3>
-        <p style="color:var(--muted);font-size:13px;margin:0 0 8px;">
-          Click a timer option to cast your vote before the round starts. Most votes wins!
+      <div class="mode-box">
+        <h2>Solo vs Bots</h2>
+        <p style="color:var(--muted);font-size:13px;margin:0 0 10px;">
+          Pick how good the bots draw, vote on the round timer, and let the AI judge the winner.
         </p>
+
+        <label for="soloNameInput">Your Name</label>
+        <input id="soloNameInput" type="text" value="Player 1" maxlength="18" />
+
+        <label>Bot Level</label>
+        <div class="choice-group" id="botDiffGroup">
+          <button class="choice-btn" data-diff="easy" type="button">Easy</button>
+          <button class="choice-btn active" data-diff="medium" type="button">Medium</button>
+          <button class="choice-btn" data-diff="hard" type="button">Hard</button>
+        </div>
+
+        <label>Vote for Round Time</label>
         <div class="choice-group" id="timerVoteGroup">
           <button class="choice-btn" data-sec="30" type="button">30s (<span id="votes30">0</span>)</button>
           <button class="choice-btn active" data-sec="60" type="button">60s (<span id="votes60">1</span>)</button>
@@ -490,23 +442,47 @@
         </div>
 
         <div class="row-inline" style="margin-top:16px;">
-          <button class="btn primary" id="startSoloBtn" type="button">Start Solo vs Bots</button>
-          <button class="btn gold" id="startPartyBtn" type="button">Start Friends Party</button>
+          <button class="btn primary" id="startSoloBtn" type="button">Play vs Bots</button>
+          <button class="btn" id="togglePartyBtn" type="button">Friends Party</button>
+        </div>
+
+        <div class="party-panel hidden" id="partyPanel">
+          <div class="row-inline">
+            <span class="party-code-badge" id="partyCodeDisplay">DRAW-4821</span>
+            <button class="btn" id="newCodeBtn" type="button">New Code</button>
+          </div>
+
+          <label for="joinCodeInput">Join Party Code</label>
+          <div class="row-inline">
+            <input id="joinCodeInput" type="text" placeholder="Enter party code" maxlength="14" style="flex:1;" />
+            <button class="btn" id="joinCodeBtn" type="button">Join</button>
+          </div>
+
+          <label for="friendNameInput">Add Friend</label>
+          <div class="row-inline">
+            <input id="friendNameInput" type="text" placeholder="Friend name" maxlength="18" style="flex:1;" />
+            <button class="btn" id="addFriendBtn" type="button">Add</button>
+          </div>
+
+          <div class="player-list" id="partyPlayersList"></div>
+
+          <div style="margin-top:12px;">
+            <button class="btn gold" id="startPartyBtn" type="button">Start Friends Round</button>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- DRAWING ARENA -->
     <section class="arena" id="arenaScreen">
       <div class="card">
         <div class="prompt-banner">
           <div>
-            <div style="font-size:12px;color:var(--muted);font-weight:700;">DRAW THIS PROMPT</div>
+            <div style="font-size:12px;color:var(--muted);font-weight:700;">DRAW THIS</div>
             <div class="prompt-word" id="promptText">HOUSE</div>
           </div>
           <div class="row-inline">
             <button class="btn" id="newPromptBtn" type="button">New Word</button>
-            <button class="btn good" id="finishRoundBtn" type="button">Submit / Judge Now</button>
+            <button class="btn good" id="finishRoundBtn" type="button">Done</button>
           </div>
         </div>
 
@@ -530,30 +506,28 @@
         </div>
       </div>
 
-      <!-- AI RESULTS & FRIEND VOTING -->
       <div class="card hidden" id="resultsCard">
-        <h2 id="resultsHeading" style="margin:0 0 6px;">Round Results</h2>
+        <h2 id="resultsHeading" style="margin:0 0 6px;">Results</h2>
         <p id="resultsSummary" style="margin:0;color:var(--muted);font-size:13px;"></p>
         <div class="entries-grid" id="entriesGrid"></div>
         <div class="row-inline" style="margin-top:16px;">
-          <button class="btn primary" id="nextRoundBtn" type="button">Play Next Round</button>
+          <button class="btn primary" id="nextRoundBtn" type="button">Next Round</button>
         </div>
       </div>
     </section>
   </div>
 
-  <!-- ADMIN PANEL (PASSWORD: 2405) -->
-  <button id="adminToggleBtn" type="button">Admin (2405)</button>
-  <div id="adminDrawer" role="dialog" aria-label="Admin Panel">
+  <button id="adminToggleBtn" type="button">Admin</button>
+  <div id="adminDrawer" role="dialog" aria-label="Admin">
     <div class="admin-title">
-      <span>ADMIN PANEL</span>
+      <span>Admin</span>
       <button class="btn" id="closeAdminBtn" type="button" style="padding:4px 9px;font-size:11px;">X</button>
     </div>
 
     <div id="adminLockBox">
-      <label for="adminPassInput" style="margin-top:0;">Enter Password</label>
+      <label for="adminPassInput" style="margin-top:0;">Password</label>
       <div class="row-inline">
-        <input id="adminPassInput" type="password" placeholder="Password" maxlength="10" style="flex:1;" />
+        <input id="adminPassInput" type="password" placeholder="Enter password" maxlength="10" style="flex:1;" />
         <button class="btn gold" id="adminUnlockBtn" type="button">Unlock</button>
       </div>
     </div>
@@ -561,30 +535,33 @@
     <div id="adminControlsBox" class="hidden">
       <div class="admin-grid">
         <button class="btn gold" id="admAddPtsBtn" type="button">+500 Score</button>
-        <button class="btn primary" id="admAddTimeBtn" type="button">+15s Clock</button>
-        <button class="btn" id="admSkipWordBtn" type="button">Skip Word</button>
+        <button class="btn primary" id="admAddTimeBtn" type="button">+15s Time</button>
+        <button class="btn" id="admSkipWordBtn" type="button">New Word</button>
         <button class="btn good" id="admForceJudgeBtn" type="button">Judge Now</button>
       </div>
-      <button class="btn" id="admResetAllBtn" type="button" style="width:100%;margin-top:8px;">Reset Score & Lobby</button>
+      <button class="btn" id="admResetAllBtn" type="button" style="width:100%;margin-top:8px;">Reset</button>
     </div>
 
-    <div class="admin-msg" id="adminMsg">Locked — password required</div>
+    <div class="admin-msg" id="adminMsg">Locked</div>
   </div>
 
   <script>
     (function () {
       const ADMIN_PASS = '2405';
-      const PROMPTS = [
-        'HOUSE', 'SUN', 'CAR', 'TREE', 'SMILEY FACE', 'CAT', 'PIZZA', 'ROCKET', 'HEART', 'STAR'
+      const EASY_PROMPTS = [
+        'HOUSE', 'SUN', 'TREE', 'SMILEY FACE', 'CAT', 'DOG', 'BOAT', 'CAR',
+        'HEART', 'STAR', 'MOON', 'APPLE', 'CAKE', 'CUP', 'HAT', 'BALL',
+        'FISH', 'FLOWER', 'CLOUD', 'SNOWMAN', 'TENT', 'CROWN', 'PIZZA', 'BIRD'
       ];
       const COLORS = [
         '#111827', '#ef4444', '#f97316', '#eab308', '#22c55e', '#38bdf8',
         '#6366f1', '#a855f7', '#ec4899', '#78350f', '#94a3b8', '#ffffff'
       ];
 
-      // State
-      let mode = 'lobby'; // 'solo' | 'party'
-      let botDifficulty = 'medium'; // 'easy' | 'medium' | 'hard'
+      let promptDeck = [];
+      let lastPrompt = '';
+      let mode = 'lobby';
+      let botDifficulty = 'medium';
       let partyCode = generateCode();
       let partyPlayers = ['You', 'Alex'];
       let votes = { 30: 0, 60: 1, 90: 0 };
@@ -595,9 +572,7 @@
       let score = 0;
       let currentPrompt = 'HOUSE';
       let roundFinished = false;
-      let adminUnlocked = false;
 
-      // Drawing state
       const canvas = document.getElementById('drawCanvas');
       const ctx = canvas.getContext('2d');
       let drawing = false;
@@ -606,7 +581,6 @@
       let strokeCount = 0;
       let usedColors = new Set(['#111827']);
 
-      // Sync channel across browser tabs for party codes
       const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('speed_draw_party_v1') : null;
 
       function generateCode() {
@@ -631,7 +605,25 @@
         };
       }
 
-      // Elements
+      function refillDeck() {
+        promptDeck = EASY_PROMPTS.slice();
+        for (let i = promptDeck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [promptDeck[i], promptDeck[j]] = [promptDeck[j], promptDeck[i]];
+        }
+        if (promptDeck[promptDeck.length - 1] === lastPrompt && promptDeck.length > 1) {
+          [promptDeck[0], promptDeck[promptDeck.length - 1]] = [promptDeck[promptDeck.length - 1], promptDeck[0]];
+        }
+      }
+
+      function pickPrompt() {
+        if (promptDeck.length === 0) refillDeck();
+        const next = promptDeck.pop();
+        lastPrompt = next;
+        currentPrompt = next;
+        promptText.textContent = currentPrompt;
+      }
+
       const lobbyScreen = document.getElementById('lobbyScreen');
       const arenaScreen = document.getElementById('arenaScreen');
       const modeBadge = document.getElementById('modeBadge');
@@ -646,7 +638,7 @@
 
       function updateHud() {
         const modeLabel = mode === 'solo'
-          ? `Solo (${botDifficulty.toUpperCase()} Bots)`
+          ? `Solo (${botDifficulty.toUpperCase()})`
           : mode === 'party'
             ? `Party ${partyCode}`
             : 'Lobby';
@@ -655,7 +647,6 @@
         scoreBadge.textContent = `Score: ${score}`;
       }
 
-      // Bot difficulty buttons
       document.querySelectorAll('#botDiffGroup .choice-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           document.querySelectorAll('#botDiffGroup .choice-btn').forEach((b) => b.classList.remove('active'));
@@ -664,7 +655,11 @@
         });
       });
 
-      // Party setup
+      const partyPanel = document.getElementById('partyPanel');
+      document.getElementById('togglePartyBtn').addEventListener('click', () => {
+        partyPanel.classList.toggle('hidden');
+      });
+
       const partyCodeDisplay = document.getElementById('partyCodeDisplay');
       const partyPlayersList = document.getElementById('partyPlayersList');
 
@@ -709,7 +704,6 @@
         input.value = '';
       });
 
-      // Timer voting
       function renderVoteCounts() {
         document.getElementById('votes30').textContent = votes[30];
         document.getElementById('votes60').textContent = votes[60];
@@ -740,7 +734,6 @@
         return bestSec;
       }
 
-      // Canvas setup & colours
       const swatchGrid = document.getElementById('swatchGrid');
       COLORS.forEach((hex, idx) => {
         const sw = document.createElement('button');
@@ -821,7 +814,329 @@
       canvas.addEventListener('touchmove', moveDraw, { passive: false });
       window.addEventListener('touchend', endDraw);
 
-      // Generate bot or friend drawing data URLs
+      // Dedicated, recognizable drawings for every single prompt word
+      function drawPromptPicture(octx, w, h, word, level) {
+        const j = level === 'easy' ? 12 : level === 'medium' ? 4 : 1;
+        const wb = (n) => n + (Math.random() * 2 - 1) * j;
+        const cx = w / 2;
+        const cy = h / 2 + 4;
+
+        octx.lineCap = 'round';
+        octx.lineJoin = 'round';
+        octx.strokeStyle = '#111827';
+        octx.fillStyle = '#111827';
+        octx.lineWidth = level === 'hard' ? 3.5 : 2.8;
+
+        switch (word) {
+          case 'HOUSE': {
+            octx.strokeRect(wb(cx - 56), wb(cy - 14), wb(112), wb(68));
+            octx.beginPath();
+            octx.moveTo(wb(cx - 68), wb(cy - 14));
+            octx.lineTo(wb(cx), wb(cy - 68));
+            octx.lineTo(wb(cx + 68), wb(cy - 14));
+            octx.closePath();
+            octx.stroke();
+            octx.strokeRect(wb(cx - 14), wb(cy + 14), wb(28), wb(40));
+            if (level !== 'easy') {
+              octx.strokeRect(wb(cx + 22), wb(cy - 2), wb(20), wb(20));
+            }
+            if (level === 'hard') {
+              octx.strokeRect(wb(cx + 34), wb(cy - 64), 13, 24);
+            }
+            break;
+          }
+          case 'SUN': {
+            const r = 32;
+            octx.beginPath();
+            octx.arc(wb(cx), wb(cy - 4), r, 0, Math.PI * 2);
+            octx.stroke();
+            const rays = level === 'easy' ? 6 : level === 'medium' ? 8 : 12;
+            for (let i = 0; i < rays; i++) {
+              const a = (i / rays) * Math.PI * 2;
+              octx.beginPath();
+              octx.moveTo(wb(cx + Math.cos(a) * (r + 6)), wb(cy - 4 + Math.sin(a) * (r + 6)));
+              octx.lineTo(wb(cx + Math.cos(a) * (r + 22)), wb(cy - 4 + Math.sin(a) * (r + 22)));
+              octx.stroke();
+            }
+            break;
+          }
+          case 'TREE': {
+            octx.strokeRect(wb(cx - 12), wb(cy + 8), wb(24), wb(46));
+            octx.beginPath();
+            octx.arc(wb(cx), wb(cy - 18), wb(34), 0, Math.PI * 2);
+            octx.stroke();
+            if (level !== 'easy') {
+              octx.beginPath();
+              octx.arc(wb(cx - 24), wb(cy - 6), 22, 0, Math.PI * 2);
+              octx.arc(wb(cx + 24), wb(cy - 6), 22, 0, Math.PI * 2);
+              octx.stroke();
+            }
+            break;
+          }
+          case 'SMILEY FACE': {
+            octx.beginPath();
+            octx.arc(wb(cx), wb(cy - 4), 46, 0, Math.PI * 2);
+            octx.stroke();
+            octx.beginPath();
+            octx.arc(wb(cx - 16), wb(cy - 18), 4, 0, Math.PI * 2);
+            octx.arc(wb(cx + 16), wb(cy - 18), 4, 0, Math.PI * 2);
+            octx.fill();
+            octx.beginPath();
+            octx.arc(wb(cx), wb(cy - 2), 25, 0.2, Math.PI - 0.2);
+            octx.stroke();
+            break;
+          }
+          case 'CAT':
+          case 'DOG': {
+            octx.beginPath();
+            octx.arc(wb(cx), wb(cy), 38, 0, Math.PI * 2);
+            octx.stroke();
+            // Ears
+            octx.beginPath();
+            octx.moveTo(wb(cx - 26), wb(cy - 28));
+            octx.lineTo(wb(cx - 38), wb(cy - 60));
+            octx.lineTo(wb(cx - 8), wb(cy - 36));
+            octx.moveTo(wb(cx + 26), wb(cy - 28));
+            octx.lineTo(wb(cx + 38), wb(cy - 60));
+            octx.lineTo(wb(cx + 8), wb(cy - 36));
+            octx.stroke();
+            // Eyes, nose, mouth
+            octx.beginPath();
+            octx.arc(wb(cx - 13), wb(cy - 6), 3.5, 0, Math.PI * 2);
+            octx.arc(wb(cx + 13), wb(cy - 6), 3.5, 0, Math.PI * 2);
+            octx.fill();
+            octx.beginPath();
+            octx.moveTo(wb(cx), wb(cy + 4));
+            octx.lineTo(wb(cx - 8), wb(cy + 15));
+            octx.moveTo(wb(cx), wb(cy + 4));
+            octx.lineTo(wb(cx + 8), wb(cy + 15));
+            octx.stroke();
+            if (word === 'CAT' && level !== 'easy') {
+              octx.beginPath();
+              octx.moveTo(wb(cx - 24), wb(cy + 6));
+              octx.lineTo(wb(cx - 52), wb(cy + 2));
+              octx.moveTo(wb(cx - 24), wb(cy + 12));
+              octx.lineTo(wb(cx - 52), wb(cy + 16));
+              octx.moveTo(wb(cx + 24), wb(cy + 6));
+              octx.lineTo(wb(cx + 52), wb(cy + 2));
+              octx.moveTo(wb(cx + 24), wb(cy + 12));
+              octx.lineTo(wb(cx + 52), wb(cy + 16));
+              octx.stroke();
+            }
+            break;
+          }
+          case 'BOAT': {
+            octx.beginPath();
+            octx.moveTo(wb(cx - 64), wb(cy + 14));
+            octx.lineTo(wb(cx + 64), wb(cy + 14));
+            octx.lineTo(wb(cx + 44), wb(cy + 42));
+            octx.lineTo(wb(cx - 44), wb(cy + 42));
+            octx.closePath();
+            octx.stroke();
+            octx.beginPath();
+            octx.moveTo(wb(cx), wb(cy + 14));
+            octx.lineTo(wb(cx), wb(cy - 54));
+            octx.lineTo(wb(cx + 40), wb(cy + 6));
+            octx.closePath();
+            octx.stroke();
+            break;
+          }
+          case 'CAR': {
+            octx.strokeRect(wb(cx - 66), wb(cy + 4), wb(132), wb(26));
+            octx.strokeRect(wb(cx - 38), wb(cy - 20), wb(68), wb(24));
+            octx.beginPath();
+            octx.arc(wb(cx - 38), wb(cy + 34), 13, 0, Math.PI * 2);
+            octx.arc(wb(cx + 38), wb(cy + 34), 13, 0, Math.PI * 2);
+            octx.stroke();
+            break;
+          }
+          case 'HEART': {
+            octx.beginPath();
+            octx.moveTo(wb(cx), wb(cy + 42));
+            octx.bezierCurveTo(wb(cx - 66), wb(cy + 2), wb(cx - 56), wb(cy - 50), wb(cx), wb(cy - 16));
+            octx.bezierCurveTo(wb(cx + 56), wb(cy - 50), wb(cx + 66), wb(cy + 2), wb(cx), wb(cy + 42));
+            octx.stroke();
+            break;
+          }
+          case 'STAR': {
+            const pts = 5;
+            octx.beginPath();
+            for (let i = 0; i < pts * 2; i++) {
+              const rad = i % 2 === 0 ? 46 : 20;
+              const a = (i * Math.PI) / pts - Math.PI / 2;
+              const px = wb(cx + Math.cos(a) * rad);
+              const py = wb(cy - 4 + Math.sin(a) * rad);
+              if (i === 0) octx.moveTo(px, py);
+              else octx.lineTo(px, py);
+            }
+            octx.closePath();
+            octx.stroke();
+            break;
+          }
+          case 'MOON': {
+            octx.beginPath();
+            octx.arc(wb(cx - 6), wb(cy - 4), 40, -1.1, 1.1);
+            octx.arc(wb(cx + 16), wb(cy - 4), 34, 1.0, -1.0, true);
+            octx.closePath();
+            octx.stroke();
+            break;
+          }
+          case 'APPLE': {
+            octx.beginPath();
+            octx.arc(wb(cx), wb(cy + 6), 34, 0, Math.PI * 2);
+            octx.stroke();
+            octx.beginPath();
+            octx.moveTo(wb(cx), wb(cy - 28));
+            octx.lineTo(wb(cx + 4), wb(cy - 46));
+            octx.moveTo(wb(cx + 4), wb(cy - 40));
+            octx.lineTo(wb(cx + 22), wb(cy - 46));
+            octx.stroke();
+            break;
+          }
+          case 'CAKE': {
+            octx.strokeRect(wb(cx - 48), wb(cy - 4), wb(96), wb(46));
+            octx.beginPath();
+            octx.moveTo(wb(cx - 48), wb(cy - 4));
+            octx.lineTo(wb(cx), wb(cy - 24));
+            octx.lineTo(wb(cx + 48), wb(cy - 4));
+            octx.moveTo(wb(cx), wb(cy - 24));
+            octx.lineTo(wb(cx), wb(cy - 52));
+            octx.stroke();
+            break;
+          }
+          case 'CUP': {
+            octx.strokeRect(wb(cx - 34), wb(cy - 24), wb(68), wb(62));
+            octx.beginPath();
+            octx.arc(wb(cx + 34), wb(cy + 6), 16, -Math.PI / 2, Math.PI / 2);
+            octx.stroke();
+            break;
+          }
+          case 'HAT': {
+            octx.beginPath();
+            octx.moveTo(wb(cx - 64), wb(cy + 22));
+            octx.lineTo(wb(cx + 64), wb(cy + 22));
+            octx.moveTo(wb(cx - 34), wb(cy + 22));
+            octx.lineTo(wb(cx - 26), wb(cy - 34));
+            octx.lineTo(wb(cx + 26), wb(cy - 34));
+            octx.lineTo(wb(cx + 34), wb(cy + 22));
+            octx.stroke();
+            break;
+          }
+          case 'BALL': {
+            octx.beginPath();
+            octx.arc(wb(cx), wb(cy), 40, 0, Math.PI * 2);
+            octx.moveTo(wb(cx - 40), wb(cy));
+            octx.lineTo(wb(cx + 40), wb(cy));
+            octx.moveTo(wb(cx), wb(cy - 40));
+            octx.lineTo(wb(cx), wb(cy + 40));
+            octx.stroke();
+            break;
+          }
+          case 'FISH': {
+            octx.beginPath();
+            octx.moveTo(wb(cx - 44), wb(cy));
+            octx.quadraticCurveTo(wb(cx), wb(cy - 36), wb(cx + 38), wb(cy));
+            octx.quadraticCurveTo(wb(cx), wb(cy + 36), wb(cx - 44), wb(cy));
+            octx.moveTo(wb(cx + 38), wb(cy));
+            octx.lineTo(wb(cx + 66), wb(cy - 22));
+            octx.lineTo(wb(cx + 66), wb(cy + 22));
+            octx.closePath();
+            octx.stroke();
+            octx.beginPath();
+            octx.arc(wb(cx - 22), wb(cy - 4), 3.5, 0, Math.PI * 2);
+            octx.fill();
+            break;
+          }
+          case 'FLOWER': {
+            octx.beginPath();
+            octx.moveTo(wb(cx), wb(cy + 14));
+            octx.lineTo(wb(cx), wb(cy + 62));
+            octx.arc(wb(cx), wb(cy - 10), 14, 0, Math.PI * 2);
+            octx.stroke();
+            for (let i = 0; i < 6; i++) {
+              const a = (i / 6) * Math.PI * 2;
+              octx.beginPath();
+              octx.arc(wb(cx + Math.cos(a) * 24), wb(cy - 10 + Math.sin(a) * 24), 12, 0, Math.PI * 2);
+              octx.stroke();
+            }
+            break;
+          }
+          case 'CLOUD': {
+            octx.beginPath();
+            octx.arc(wb(cx - 26), wb(cy + 8), 22, 0, Math.PI * 2);
+            octx.arc(wb(cx), wb(cy - 6), 28, 0, Math.PI * 2);
+            octx.arc(wb(cx + 28), wb(cy + 8), 22, 0, Math.PI * 2);
+            octx.stroke();
+            break;
+          }
+          case 'SNOWMAN': {
+            octx.beginPath();
+            octx.arc(wb(cx), wb(cy + 30), 28, 0, Math.PI * 2);
+            octx.arc(wb(cx), wb(cy - 8), 20, 0, Math.PI * 2);
+            octx.arc(wb(cx), wb(cy - 38), 14, 0, Math.PI * 2);
+            octx.moveTo(wb(cx - 20), wb(cy - 8));
+            octx.lineTo(wb(cx - 46), wb(cy - 18));
+            octx.moveTo(wb(cx + 20), wb(cy - 8));
+            octx.lineTo(wb(cx + 46), wb(cy - 18));
+            octx.stroke();
+            break;
+          }
+          case 'TENT': {
+            octx.beginPath();
+            octx.moveTo(wb(cx - 62), wb(cy + 36));
+            octx.lineTo(wb(cx), wb(cy - 44));
+            octx.lineTo(wb(cx + 62), wb(cy + 36));
+            octx.closePath();
+            octx.moveTo(wb(cx), wb(cy - 44));
+            octx.lineTo(wb(cx), wb(cy + 36));
+            octx.moveTo(wb(cx - 18), wb(cy + 36));
+            octx.lineTo(wb(cx), wb(cy + 2));
+            octx.lineTo(wb(cx + 18), wb(cy + 36));
+            octx.stroke();
+            break;
+          }
+          case 'CROWN': {
+            octx.beginPath();
+            octx.moveTo(wb(cx - 56), wb(cy + 26));
+            octx.lineTo(wb(cx - 64), wb(cy - 24));
+            octx.lineTo(wb(cx - 28), wb(cy + 2));
+            octx.lineTo(wb(cx), wb(cy - 32));
+            octx.lineTo(wb(cx + 28), wb(cy + 2));
+            octx.lineTo(wb(cx + 64), wb(cy - 24));
+            octx.lineTo(wb(cx + 56), wb(cy + 26));
+            octx.closePath();
+            octx.stroke();
+            break;
+          }
+          case 'PIZZA': {
+            octx.beginPath();
+            octx.moveTo(wb(cx - 50), wb(cy - 26));
+            octx.lineTo(wb(cx + 50), wb(cy - 26));
+            octx.lineTo(wb(cx), wb(cy + 48));
+            octx.closePath();
+            octx.arc(wb(cx - 10), wb(cy - 4), 5, 0, Math.PI * 2);
+            octx.arc(wb(cx + 14), wb(cy - 8), 5, 0, Math.PI * 2);
+            octx.arc(wb(cx + 2), wb(cy + 14), 5, 0, Math.PI * 2);
+            octx.stroke();
+            break;
+          }
+          case 'BIRD': {
+            octx.beginPath();
+            octx.arc(wb(cx - 8), wb(cy + 4), 26, 0, Math.PI * 2);
+            octx.arc(wb(cx + 24), wb(cy - 16), 15, 0, Math.PI * 2);
+            octx.moveTo(wb(cx + 39), wb(cy - 18));
+            octx.lineTo(wb(cx + 56), wb(cy - 12));
+            octx.lineTo(wb(cx + 39), wb(cy - 8));
+            octx.moveTo(wb(cx - 32), wb(cy + 12));
+            octx.lineTo(wb(cx - 58), wb(cy + 2));
+            octx.lineTo(wb(cx - 54), wb(cy + 22));
+            octx.closePath();
+            octx.stroke();
+            break;
+          }
+        }
+      }
+
       function generateBotDrawing(botName, level) {
         const off = document.createElement('canvas');
         off.width = 380;
@@ -830,40 +1145,15 @@
         octx.fillStyle = '#ffffff';
         octx.fillRect(0, 0, off.width, off.height);
 
-        const jitter = level === 'easy' ? 28 : level === 'medium' ? 9 : 2;
-        const strokes = level === 'easy' ? 2 : level === 'medium' ? 5 : 9;
-        const palette = level === 'easy'
-          ? ['#94a3b8']
-          : level === 'medium'
-            ? ['#38bdf8', '#22c55e', '#111827']
-            : ['#ef4444', '#eab308', '#38bdf8', '#22c55e', '#111827'];
+        drawPromptPicture(octx, off.width, off.height, currentPrompt, level);
 
-        for (let i = 0; i < strokes; i++) {
-          octx.strokeStyle = palette[i % palette.length];
-          octx.fillStyle = palette[i % palette.length];
-          octx.lineWidth = level === 'hard' ? 4 : 3;
-          const cx = 80 + ((i * 58) % 240);
-          const cy = 60 + ((i * 37) % 110);
-          const rx = (level === 'easy' ? 14 : 28) + Math.random() * jitter;
-          const ry = (level === 'easy' ? 12 : 24) + Math.random() * jitter;
-
-          octx.beginPath();
-          if (level === 'hard' && i % 2 === 0) {
-            octx.roundRect(cx - rx, cy - ry, rx * 2, ry * 2, 10);
-            octx.stroke();
-          } else {
-            octx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-            octx.stroke();
-          }
-        }
-
-        const baseAccuracy = level === 'easy' ? 42 : level === 'medium' ? 68 : 90;
-        const accuracyScore = Math.min(99, Math.max(20, Math.round(baseAccuracy + (Math.random() * 12 - 6))));
+        const baseAccuracy = level === 'easy' ? 44 : level === 'medium' ? 72 : 93;
+        const accuracyScore = Math.min(99, Math.max(22, Math.round(baseAccuracy + (Math.random() * 8 - 4))));
         const reason = level === 'easy'
-          ? `${botName} made quick, wobbly strokes with low detail.`
+          ? `${botName} drew a quick, rough ${currentPrompt.toLowerCase()}.`
           : level === 'medium'
-            ? `${botName} drew a decent shape with okay placement.`
-            : `${botName} built clean shapes, strong colours, and high accuracy for "${currentPrompt}".`;
+            ? `${botName} drew a clear ${currentPrompt.toLowerCase()}.`
+            : `${botName} drew a neat, detailed ${currentPrompt.toLowerCase()}.`;
 
         return {
           name: botName,
@@ -874,7 +1164,6 @@
         };
       }
 
-      // AI Accuracy & Drawing Judge for user canvas
       function judgeUserDrawing(playerName) {
         const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
         let nonWhitePixels = 0;
@@ -883,17 +1172,15 @@
             nonWhitePixels += 1;
           }
         }
-        const totalPixels = canvas.width * canvas.height;
-        const coveragePct = (nonWhitePixels / totalPixels) * 100;
-
+        const coveragePct = (nonWhitePixels / (canvas.width * canvas.height)) * 100;
         const coverageScore = Math.min(45, Math.round(coveragePct * 6.5));
         const detailScore = Math.min(30, strokeCount * 3);
         const colourScore = Math.min(25, usedColors.size * 5);
         const aiScore = Math.min(99, Math.max(12, coverageScore + detailScore + colourScore));
 
         const reason = nonWhitePixels < 250
-          ? `Canvas looks mostly empty for "${currentPrompt}"—try adding bigger, clearer strokes.`
-          : `Accuracy & detail score ${aiScore}/100 (${coveragePct.toFixed(1)}% coverage, ${strokeCount} strokes, ${usedColors.size} colours) for "${currentPrompt}".`;
+          ? `Barely anything drawn for "${currentPrompt}".`
+          : `AI score ${aiScore}/100 for "${currentPrompt}" (${coveragePct.toFixed(1)}% drawn, ${strokeCount} strokes).`;
 
         return {
           name: playerName,
@@ -924,17 +1211,15 @@
             });
         }
 
-        // AI picks highest accuracy & drawing score
         const aiPick = entries.reduce((best, item) => (item.aiScore > best.aiScore ? item : best), entries[0]);
         const userEntry = entries.find((e) => e.isPlayer);
         if (userEntry) {
-          const earned = userEntry.aiScore * 5 + (userEntry.name === aiPick.name ? 150 : 0);
-          score += earned;
+          score += userEntry.aiScore * 5 + (userEntry.name === aiPick.name ? 150 : 0);
           updateHud();
         }
 
         resultsHeading.textContent = mode === 'party'
-          ? `AI Pick: ${aiPick.name} (${aiPick.aiScore}/100) — Now Vote Who Did Best!`
+          ? `AI Pick: ${aiPick.name} (${aiPick.aiScore}/100) — Vote Best!`
           : `AI Winner: ${aiPick.name} (${aiPick.aiScore}/100)`;
         resultsSummary.textContent = aiPick.reason;
 
@@ -946,15 +1231,10 @@
           const voteBtn = document.createElement('button');
           voteBtn.type = 'button';
           voteBtn.className = 'btn gold';
-          voteBtn.textContent = `Vote Best (${entry.votes})`;
+          voteBtn.textContent = `Vote (${entry.votes})`;
           voteBtn.addEventListener('click', () => {
             entry.votes += 1;
-            voteBtn.textContent = `Vote Best (${entry.votes})`;
-            if (mode === 'party') {
-              resultsSummary.textContent = `Voted for ${entry.name}! Current vote leader: ${
-                entries.reduce((a, b) => (b.votes > a.votes ? b : a), entries[0]).name
-              }.`;
-            }
+            voteBtn.textContent = `Vote (${entry.votes})`;
           });
 
           card.innerHTML = `
@@ -972,11 +1252,6 @@
         resultsCard.classList.remove('hidden');
       }
 
-      function pickPrompt() {
-        currentPrompt = PROMPTS[Math.floor(Math.random() * PROMPTS.length)];
-        promptText.textContent = currentPrompt;
-      }
-
       function startRound(chosenMode) {
         mode = chosenMode;
         roundFinished = false;
@@ -990,16 +1265,14 @@
         clearCanvas();
         updateHud();
         statusSub.textContent = mode === 'party'
-          ? `Party ${partyCode} • ${partyPlayers.length} players • Round timer: ${roundTime}s`
-          : `Solo vs ${botDifficulty.toUpperCase()} bots • Round timer: ${roundTime}s`;
+          ? `Party ${partyCode} • ${roundTime}s`
+          : `Bots: ${botDifficulty.toUpperCase()} • ${roundTime}s`;
 
         clearInterval(timerId);
         timerId = setInterval(() => {
           timeLeft -= 1;
           updateHud();
-          if (timeLeft <= 0) {
-            finishRound();
-          }
+          if (timeLeft <= 0) finishRound();
         }, 1000);
       }
 
@@ -1014,11 +1287,10 @@
         mode = 'lobby';
         arenaScreen.classList.remove('active');
         lobbyScreen.classList.remove('hidden');
-        statusSub.textContent = 'Pick Solo vs Bots or Friends Party Mode to begin';
+        statusSub.textContent = 'Pick bot difficulty and start a round';
         updateHud();
       });
 
-      // Admin Panel (Password: 2405)
       const adminDrawer = document.getElementById('adminDrawer');
       const adminMsg = document.getElementById('adminMsg');
 
@@ -1040,10 +1312,9 @@
       document.getElementById('adminUnlockBtn').addEventListener('click', () => {
         const pass = document.getElementById('adminPassInput').value.trim();
         if (pass === ADMIN_PASS) {
-          adminUnlocked = true;
           document.getElementById('adminLockBox').classList.add('hidden');
           document.getElementById('adminControlsBox').classList.remove('hidden');
-          adminMsg.textContent = 'Unlocked with code 2405';
+          adminMsg.textContent = 'Unlocked';
         } else {
           adminMsg.textContent = 'Wrong password';
         }
@@ -1052,23 +1323,23 @@
       document.getElementById('admAddPtsBtn').addEventListener('click', () => {
         score += 500;
         updateHud();
-        adminMsg.textContent = 'Added +500 score';
+        adminMsg.textContent = '+500 score';
       });
 
       document.getElementById('admAddTimeBtn').addEventListener('click', () => {
         timeLeft += 15;
         updateHud();
-        adminMsg.textContent = 'Added +15s to clock';
+        adminMsg.textContent = '+15s';
       });
 
       document.getElementById('admSkipWordBtn').addEventListener('click', () => {
         pickPrompt();
-        adminMsg.textContent = 'Picked new word: ' + currentPrompt;
+        adminMsg.textContent = 'Word: ' + currentPrompt;
       });
 
       document.getElementById('admForceJudgeBtn').addEventListener('click', () => {
         finishRound();
-        adminMsg.textContent = 'Triggered AI & voting round';
+        adminMsg.textContent = 'Judged';
       });
 
       document.getElementById('admResetAllBtn').addEventListener('click', () => {
@@ -1078,9 +1349,10 @@
         arenaScreen.classList.remove('active');
         lobbyScreen.classList.remove('hidden');
         updateHud();
-        adminMsg.textContent = 'Reset complete';
+        adminMsg.textContent = 'Reset';
       });
 
+      refillDeck();
       clearCanvas();
       updateHud();
     })();
