@@ -171,15 +171,13 @@
     }
 
     .choice-group {
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
-      flex-wrap: wrap;
       margin-top: 6px;
     }
 
     .choice-btn {
-      flex: 1;
-      min-width: 90px;
       padding: 10px;
       border-radius: 10px;
       border: 1px solid var(--border);
@@ -354,7 +352,7 @@
     <div class="topbar">
       <div>
         <h1>Circuit Rush</h1>
-        <p id="raceSub">3 laps to win • First-Person Car View • Pick a mode and car</p>
+        <p id="raceSub">3 laps to win • Big Circuit • Pick a mode and car</p>
       </div>
       <div class="pills">
         <span class="pill accent" id="lapPill">Lap: 1/3</span>
@@ -377,6 +375,11 @@
             <button class="choice-btn active" data-mode="free" type="button">Free Play</button>
             <button class="choice-btn" data-mode="gp" type="button">Grand Prix</button>
             <button class="choice-btn" data-mode="friends" type="button">Race Friends</button>
+            <button class="choice-btn" data-mode="time" type="button">Time Trial</button>
+          </div>
+
+          <div class="stat-line" id="modeDescText" style="margin-top:10px;">
+            Open solo laps on the big circuit to practice lines and collect points.
           </div>
 
           <div id="gpInfoBox" class="hidden" style="margin-top:12px;">
@@ -396,6 +399,12 @@
               <button class="btn" id="joinRoomBtn" type="button">Join</button>
             </div>
             <div class="stat-line" id="friendStatusText">Room ready — share code or race lobby</div>
+          </div>
+
+          <div id="timeTrialBox" class="hidden" style="margin-top:12px;">
+            <div class="stat-line">
+              Run Clock: <strong id="ttClockLabel">0.0s</strong> • Best Run: <strong id="ttBestLabel">--</strong>
+            </div>
           </div>
         </div>
 
@@ -500,30 +509,38 @@
         apex: {
           name: 'Apex GT',
           color: '#ef4444',
-          maxSpeed: 5.5,
-          accel: 0.15,
+          maxSpeed: 5.7,
+          accel: 0.16,
           turnRate: 0.044
         },
         drift: {
           name: 'Drift Pro',
           color: '#38bdf8',
-          maxSpeed: 4.65,
-          accel: 0.14,
+          maxSpeed: 4.85,
+          accel: 0.15,
           turnRate: 0.072
         },
         balanced: {
           name: 'Balanced X',
           color: '#22c55e',
-          maxSpeed: 5.1,
-          accel: 0.145,
+          maxSpeed: 5.3,
+          accel: 0.155,
           turnRate: 0.058
         }
       };
 
+      const MODE_INFO = {
+        free: 'Open solo laps on the big circuit to practice lines and collect points.',
+        gp: '3-stage championship across Sunburst Ridge, Midnight Highway, and Canyon Run.',
+        friends: 'Share a room code and race rivals on the big circuit.',
+        time: 'Beat the clock across 3 laps — faster runs earn extra bonus points.'
+      };
+
+      // Bigger circuit: longer lap distance + sweeping multi-corner layout
       const GP_TRACKS = [
-        { name: 'Sunburst Ridge', skyTop: '#0f172a', skyBot: '#1e3a8a', ground: '#14532d', road: '#334155', curveAmp: 0.65, curveFreq: 2 },
-        { name: 'Midnight Highway', skyTop: '#050814', skyBot: '#1e1b4b', ground: '#1e293b', road: '#27303f', curveAmp: 0.85, curveFreq: 3 },
-        { name: 'Canyon Run', skyTop: '#1c1917', skyBot: '#7c2d12', ground: '#5c3a1e', road: '#3f3f46', curveAmp: 1.0, curveFreq: 2 }
+        { name: 'Sunburst Ridge', skyTop: '#0f172a', skyBot: '#1e3a8a', ground: '#14532d', road: '#334155', curveAmp: 0.95, curveFreq: 3, lapLength: 3200 },
+        { name: 'Midnight Highway', skyTop: '#050814', skyBot: '#1e1b4b', ground: '#1e293b', road: '#27303f', curveAmp: 1.15, curveFreq: 4, lapLength: 3500 },
+        { name: 'Canyon Run', skyTop: '#1c1917', skyBot: '#7c2d12', ground: '#5c3a1e', road: '#3f3f46', curveAmp: 1.25, curveFreq: 3, lapLength: 3800 }
       ];
 
       let selectedMode = 'free';
@@ -534,8 +551,10 @@
       let totalPoints = 0;
       let raceActive = false;
       let animFrame = null;
+      let runStartTime = 0;
+      let elapsedRunSec = 0;
+      let bestTimeTrialSec = null;
 
-      // Track position along lap (0 to 1 per lap) and lateral lane (-1 left to +1 right)
       const keys = { left: false, right: false, gas: false };
       const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('circuit_rush_friends_v1') : null;
 
@@ -568,14 +587,17 @@
       const finishSummary = document.getElementById('finishSummary');
 
       let racers = [];
-      const boostPadPositions = [0.22, 0.55, 0.84];
+      const boostPadPositions = [0.16, 0.38, 0.62, 0.85];
 
       function currentTrack() {
         return GP_TRACKS[selectedMode === 'gp' ? gpStage % GP_TRACKS.length : 0];
       }
 
       function trackCurvatureAt(pos, track) {
-        return Math.sin(pos * Math.PI * 2 * track.curveFreq) * track.curveAmp;
+        return (
+          Math.sin(pos * Math.PI * 2 * track.curveFreq) * track.curveAmp +
+          Math.cos(pos * Math.PI * 2 * (track.curveFreq + 2)) * (track.curveAmp * 0.35)
+        );
       }
 
       function ordinal(n) {
@@ -596,26 +618,26 @@
             maxSpeed: spec.maxSpeed,
             accel: spec.accel,
             turnRate: spec.turnRate,
-            lane: -0.25, // -1 to 1
+            lane: -0.25,
             speed: 0,
             lap: 1,
-            lapPos: 0, // 0..1 within current lap
-            progress: 0, // total laps + lapPos
+            lapPos: 0,
+            progress: 0,
             isPlayer: true,
             finished: false
           }
         ];
 
-        if (selectedMode !== 'free') {
+        if (selectedMode === 'gp' || selectedMode === 'friends') {
           const rivals = selectedMode === 'friends'
             ? [
-                { name: 'Friend 1', color: '#f59e0b', pace: 4.55, lane: 0.25, startPos: 0.03 },
-                { name: 'Friend 2', color: '#a855f7', pace: 4.35, lane: -0.45, startPos: 0.06 }
+                { name: 'Friend 1', color: '#f59e0b', pace: 4.75, lane: 0.25, startPos: 0.025 },
+                { name: 'Friend 2', color: '#a855f7', pace: 4.55, lane: -0.45, startPos: 0.05 }
               ]
             : [
-                { name: 'Viper AI', color: '#fbbf24', pace: 4.68, lane: 0.25, startPos: 0.03 },
-                { name: 'Apex Bot', color: '#a855f7', pace: 4.48, lane: -0.45, startPos: 0.06 },
-                { name: 'Drift Bot', color: '#ec4899', pace: 4.28, lane: 0.45, startPos: 0.09 }
+                { name: 'Viper AI', color: '#fbbf24', pace: 4.9, lane: 0.25, startPos: 0.025 },
+                { name: 'Apex Bot', color: '#a855f7', pace: 4.7, lane: -0.45, startPos: 0.05 },
+                { name: 'Drift Bot', color: '#ec4899', pace: 4.5, lane: 0.45, startPos: 0.075 }
               ];
 
           rivals.forEach((r, idx) => {
@@ -624,7 +646,7 @@
               name: r.name,
               color: r.color,
               maxSpeed: r.pace,
-              accel: 0.12,
+              accel: 0.13,
               turnRate: 0.05,
               lane: r.lane,
               speed: 0,
@@ -644,11 +666,22 @@
         const player = racers.find((r) => r.isPlayer);
         if (!player) return;
 
+        if (raceActive && selectedMode === 'time') {
+          elapsedRunSec = (performance.now() - runStartTime) / 1000;
+          document.getElementById('ttClockLabel').textContent = `${elapsedRunSec.toFixed(1)}s`;
+        }
+
         const sorted = racers.slice().sort((a, b) => b.progress - a.progress);
         const rank = sorted.findIndex((r) => r.isPlayer) + 1;
 
         lapPill.textContent = `Lap: ${Math.min(TARGET_LAPS, player.lap)}/${TARGET_LAPS}`;
-        posPill.textContent = selectedMode === 'free' ? 'Solo Run' : `Pos: ${ordinal(rank)}`;
+        if (selectedMode === 'time') {
+          posPill.textContent = `Time: ${elapsedRunSec.toFixed(1)}s`;
+        } else if (selectedMode === 'free') {
+          posPill.textContent = 'Free Run';
+        } else {
+          posPill.textContent = `Pos: ${ordinal(rank)}`;
+        }
         ptsPill.textContent = `Points: ${Math.floor(totalPoints)}`;
       }
 
@@ -659,15 +692,13 @@
         const h = canvas.height;
         const horizonY = h * 0.44;
 
-        // Sky gradient
         const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
         skyGrad.addColorStop(0, track.skyTop);
         skyGrad.addColorStop(1, track.skyBot);
         ctx.fillStyle = skyGrad;
         ctx.fillRect(0, 0, w, horizonY);
 
-        // Distant hills / horizon markers
-        const hillShift = -trackCurvatureAt(player.lapPos, track) * 90 - player.lane * 45;
+        const hillShift = -trackCurvatureAt(player.lapPos, track) * 95 - player.lane * 45;
         ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
         for (let i = -2; i <= 4; i++) {
           const hx = ((i * 240 + hillShift) % (w + 480)) - 120;
@@ -676,42 +707,35 @@
           ctx.fill();
         }
 
-        // Ground below horizon
         ctx.fillStyle = track.ground;
         ctx.fillRect(0, horizonY, w, h - horizonY);
 
-        // Draw road slices from far horizon down to bottom of screen
         const steps = 90;
-        let curveAccum = 0;
-
         for (let i = steps; i >= 1; i--) {
           const t1 = i / steps;
           const t2 = (i - 1) / steps;
 
-          // Perspective depth mapping (0 near horizon, 1 at bottom of screen)
           const p1 = Math.pow(1 - t1, 1.85);
           const p2 = Math.pow(1 - t2, 1.85);
 
           const y1 = horizonY + p1 * (h - horizonY);
           const y2 = horizonY + p2 * (h - horizonY);
 
-          const roadHalfW1 = (18 + p1 * 340);
-          const roadHalfW2 = (18 + p2 * 340);
+          const roadHalfW1 = 18 + p1 * 340;
+          const roadHalfW2 = 18 + p2 * 340;
 
-          const worldLook1 = player.lapPos + t1 * 0.085;
-          const worldLook2 = player.lapPos + t2 * 0.085;
+          const worldLook1 = player.lapPos + t1 * 0.075;
+          const worldLook2 = player.lapPos + t2 * 0.075;
 
-          const curve1 = trackCurvatureAt(worldLook1, track) * 190 * (1 - p1);
-          const curve2 = trackCurvatureAt(worldLook2, track) * 190 * (1 - p2);
+          const curve1 = trackCurvatureAt(worldLook1, track) * 185 * (1 - p1);
+          const curve2 = trackCurvatureAt(worldLook2, track) * 185 * (1 - p2);
 
           const centerX1 = w / 2 + curve1 - player.lane * roadHalfW1 * 0.65;
           const centerX2 = w / 2 + curve2 - player.lane * roadHalfW2 * 0.65;
 
-          // Alternating rumble strips & road stripes
-          const stripeIndex = Math.floor((player.lapPos * 120) + (1 - t1) * 28);
+          const stripeIndex = Math.floor(player.lapPos * 160 + (1 - t1) * 32);
           const isAlt = stripeIndex % 2 === 0;
 
-          // Rumble curb
           ctx.fillStyle = isAlt ? '#ef4444' : '#f8fafc';
           ctx.beginPath();
           ctx.moveTo(centerX1 - roadHalfW1 * 1.12, y1);
@@ -721,7 +745,6 @@
           ctx.closePath();
           ctx.fill();
 
-          // Road surface
           ctx.fillStyle = isAlt ? track.road : '#3b495e';
           ctx.beginPath();
           ctx.moveTo(centerX1 - roadHalfW1, y1);
@@ -731,17 +754,15 @@
           ctx.closePath();
           ctx.fill();
 
-          // Start/finish banner line near lapPos 0 / 1
           const distToLine = Math.min(
             Math.abs(worldLook1 - Math.round(worldLook1)),
             Math.abs(worldLook2 - Math.round(worldLook2))
           );
-          if (distToLine < 0.004) {
+          if (distToLine < 0.0035) {
             ctx.fillStyle = '#fbbf24';
-            ctx.fillRect(centerX2 - roadHalfW2, y2 - 3, roadHalfW2 * 2, Math.max(4, (y1 - y2)));
+            ctx.fillRect(centerX2 - roadHalfW2, y2 - 3, roadHalfW2 * 2, Math.max(4, y1 - y2));
           }
 
-          // Center dashed line
           if (stripeIndex % 4 < 2) {
             ctx.fillStyle = 'rgba(248, 250, 252, 0.7)';
             const dashW1 = Math.max(2, roadHalfW1 * 0.04);
@@ -755,7 +776,6 @@
             ctx.fill();
           }
 
-          // Boost pads on road
           boostPadPositions.forEach((bp) => {
             const diff = (bp - player.lapPos + 1) % 1;
             if (diff > t2 && diff <= t1) {
@@ -767,22 +787,21 @@
           });
         }
 
-        // Draw rival cars ahead of player on the track
         const rivalsAhead = racers
           .filter((r) => !r.isPlayer)
           .map((r) => {
             const aheadDist = (r.progress - player.progress + TARGET_LAPS + 1) % (TARGET_LAPS + 1);
             return { racer: r, aheadDist };
           })
-          .filter((item) => item.aheadDist > 0.003 && item.aheadDist < 0.085)
+          .filter((item) => item.aheadDist > 0.003 && item.aheadDist < 0.075)
           .sort((a, b) => b.aheadDist - a.aheadDist);
 
         rivalsAhead.forEach(({ racer, aheadDist }) => {
-          const normT = aheadDist / 0.085; // 1 = far, 0 = right ahead
+          const normT = aheadDist / 0.075;
           const p = Math.pow(1 - normT, 1.85);
           const ry = horizonY + p * (h - horizonY);
           const roadHalfW = 18 + p * 340;
-          const curve = trackCurvatureAt(player.lapPos + aheadDist, track) * 190 * (1 - p);
+          const curve = trackCurvatureAt(player.lapPos + aheadDist, track) * 185 * (1 - p);
           const roadCenterX = w / 2 + curve - player.lane * roadHalfW * 0.65;
           const carX = roadCenterX + racer.lane * roadHalfW * 0.72;
           const carW = Math.max(14, p * 92);
@@ -797,7 +816,6 @@
           ctx.fillRect(carX - carW * 0.32, ry - carH * 0.82, carW * 0.64, carH * 0.34);
         });
 
-        // First-person car hood / windshield frame at bottom of screen
         const steerTilt = ((keys.right ? 1 : 0) - (keys.left ? 1 : 0)) * 18;
         const speedBounce = Math.sin(performance.now() * 0.03) * (player.speed * 0.45);
         const hoodTopY = h - 78 + speedBounce;
@@ -812,7 +830,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Colored hood stripe matching chosen car
         ctx.fillStyle = player.color;
         ctx.beginPath();
         ctx.moveTo(270 + steerTilt, h);
@@ -822,7 +839,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Top windshield visor
         ctx.fillStyle = 'rgba(7, 13, 25, 0.78)';
         ctx.fillRect(0, 0, w, 24);
         ctx.restore();
@@ -831,6 +847,7 @@
       function completeRace(playerWon) {
         raceActive = false;
         cancelAnimationFrame(animFrame);
+        elapsedRunSec = (performance.now() - runStartTime) / 1000;
 
         const sorted = racers.slice().sort((a, b) => b.progress - a.progress);
         const rank = sorted.findIndex((r) => r.isPlayer) + 1;
@@ -844,6 +861,16 @@
           finishTitle.textContent = playerWon ? '3 Laps Complete — You Win!' : `Finished ${ordinal(rank)} After 3 Laps`;
           finishSummary.textContent = `${currentTrack().name}: +${gpGain} GP pts (Series total: ${gpSeriesPoints}).`;
           document.getElementById('nextEventBtn').textContent = gpStage < GP_TRACKS.length - 1 ? 'Next GP Track' : 'New Grand Prix';
+        } else if (selectedMode === 'time') {
+          if (bestTimeTrialSec === null || elapsedRunSec < bestTimeTrialSec) {
+            bestTimeTrialSec = elapsedRunSec;
+          }
+          const speedBonus = Math.max(50, Math.round(500 - elapsedRunSec * 8));
+          totalPoints += speedBonus;
+          document.getElementById('ttBestLabel').textContent = `${bestTimeTrialSec.toFixed(1)}s`;
+          finishTitle.textContent = `3 Laps in ${elapsedRunSec.toFixed(1)}s!`;
+          finishSummary.textContent = `Best: ${bestTimeTrialSec.toFixed(1)}s • Earned +${speedBonus} time bonus. Total: ${Math.floor(totalPoints)} pts.`;
+          document.getElementById('nextEventBtn').textContent = 'Run Again (3 Laps)';
         } else {
           finishTitle.textContent = selectedMode === 'free'
             ? '3 Laps Complete!'
@@ -874,20 +901,19 @@
             if (r.lane > 0.92) r.lane = 0.92;
           } else {
             r.speed = r.maxSpeed;
-            const desiredLane = Math.sin(r.progress * Math.PI * 4 + r.name.length) * 0.52;
+            const desiredLane = Math.sin(r.progress * Math.PI * 6 + r.name.length) * 0.55;
             r.lane += (desiredLane - r.lane) * 0.04;
           }
 
           boostPadPositions.forEach((bp) => {
             const diff = Math.abs(r.lapPos - bp);
-            if (diff < 0.015 && Math.abs(r.lane) < 0.35) {
+            if (diff < 0.012 && Math.abs(r.lane) < 0.35) {
               r.speed = Math.min(r.maxSpeed * 1.32, r.speed + 0.25);
               if (r.isPlayer) totalPoints += 2;
             }
           });
 
-          const step = r.speed / 1950;
-          const prevLapPos = r.lapPos;
+          const step = r.speed / track.lapLength;
           r.lapPos += step;
           r.progress += step;
 
@@ -922,13 +948,17 @@
 
         racers = createRacers();
         raceActive = true;
+        runStartTime = performance.now();
+        elapsedRunSec = 0;
 
         const modeText = selectedMode === 'gp'
           ? `Grand Prix: ${track.name} (${gpStage + 1}/${GP_TRACKS.length})`
           : selectedMode === 'friends'
             ? `Friends Room ${roomCode}`
-            : 'Free Play';
-        raceSub.textContent = `${modeText} • ${CAR_SPECS[selectedCarKey].name} • First-Person View • 3 Laps to Win`;
+            : selectedMode === 'time'
+              ? 'Time Trial'
+              : 'Free Play';
+        raceSub.textContent = `${modeText} • ${CAR_SPECS[selectedCarKey].name} • ${track.name} • 3 Laps to Win`;
 
         updateHud();
         drawScene();
@@ -941,8 +971,10 @@
           document.querySelectorAll('#modeGroup .choice-btn').forEach((b) => b.classList.remove('active'));
           btn.classList.add('active');
           selectedMode = btn.dataset.mode;
+          document.getElementById('modeDescText').textContent = MODE_INFO[selectedMode] || '';
           document.getElementById('gpInfoBox').classList.toggle('hidden', selectedMode !== 'gp');
           document.getElementById('friendsBox').classList.toggle('hidden', selectedMode !== 'friends');
+          document.getElementById('timeTrialBox').classList.toggle('hidden', selectedMode !== 'time');
         });
       });
 
@@ -998,7 +1030,7 @@
         cancelAnimationFrame(animFrame);
         document.getElementById('raceScreen').classList.remove('active');
         document.getElementById('garageScreen').classList.remove('hidden');
-        raceSub.textContent = '3 laps to win • First-Person Car View • Pick a mode and car';
+        raceSub.textContent = '3 laps to win • Big Circuit • Pick a mode and car';
       }
 
       window.addEventListener('keydown', (e) => {
