@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>3D MTB Flow</title>
+  <title>3D MTB Flow - Tutorial & Freeride Park</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -13,6 +13,8 @@
       color: #f8fafc;
       user-select: none;
     }
+
+    /* Main HUD */
     #hud {
       position: fixed;
       top: 16px;
@@ -20,13 +22,13 @@
       transform: translateX(-50%);
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 16px;
       background: rgba(15, 23, 42, 0.85);
       backdrop-filter: blur(8px);
-      padding: 10px 20px;
+      padding: 10px 18px;
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.14);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       z-index: 10;
       white-space: nowrap;
@@ -36,9 +38,9 @@
     .green { color: #4ade80; }
     .purple { color: #c084fc; }
 
-    #mapSwitchBtn {
-      padding: 5px 11px;
-      font-size: 12px;
+    .hud-btn {
+      padding: 5px 10px;
+      font-size: 11px;
       font-weight: 800;
       border-radius: 7px;
       border: 1px solid rgba(56, 189, 248, 0.5);
@@ -46,10 +48,158 @@
       color: #e0f2fe;
       cursor: pointer;
     }
-    #mapSwitchBtn:hover {
+    .hud-btn:hover {
       background: rgba(2, 132, 199, 0.45);
     }
+    #adminTriggerBtn {
+      border-color: rgba(251, 191, 36, 0.55);
+      background: rgba(245, 158, 11, 0.18);
+      color: #fde68a;
+      letter-spacing: 0.4px;
+    }
+    #adminTriggerBtn:hover {
+      background: rgba(245, 158, 11, 0.34);
+    }
 
+    /* Admin Code Prompt Modal */
+    #adminCodeModal {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+    }
+    .admin-code-card {
+      background: rgba(15, 23, 42, 0.96);
+      border: 1.5px solid rgba(251, 191, 36, 0.6);
+      border-radius: 16px;
+      padding: 24px 28px;
+      width: min(320px, 90vw);
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+    }
+    .admin-code-card h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 900;
+      color: #fbbf24;
+    }
+    .admin-code-card p {
+      margin: 0 0 14px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    #adminCodeInput {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 16px;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 3px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+    #adminCodeInput:focus {
+      border-color: #fbbf24;
+    }
+    #adminCodeError {
+      min-height: 16px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #f87171;
+      margin-bottom: 8px;
+    }
+    .modal-row {
+      display: flex;
+      gap: 8px;
+    }
+    .modal-row button {
+      flex: 1;
+      padding: 9px;
+      border-radius: 9px;
+      border: none;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    #adminCodeSubmit {
+      background: #fbbf24;
+      color: #0f172a;
+    }
+    #adminCodeCancel {
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+
+    /* Admin Panel */
+    #adminPanel {
+      position: fixed;
+      top: 68px;
+      right: 16px;
+      width: 270px;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      z-index: 25;
+      display: none;
+    }
+    #adminPanel h3 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      color: #fbbf24;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .admin-row {
+      margin-bottom: 10px;
+    }
+    .admin-row label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 3px;
+    }
+    .admin-row input[type="range"] {
+      width: 100%;
+      accent-color: #fbbf24;
+      cursor: pointer;
+    }
+    .admin-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .admin-actions button {
+      flex: 1;
+      padding: 7px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(30, 41, 59, 0.9);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .admin-actions button:hover {
+      border-color: #fbbf24;
+    }
+
+    /* Tutorial Banner */
     #tutorialBanner {
       position: fixed;
       top: 68px;
@@ -83,19 +233,22 @@
       margin-top: 4px;
     }
 
-    #jumpTypeTag {
+    /* Map 2 Progress & Feature Tag */
+    #parkBar {
       position: fixed;
-      top: 68px;
+      top: 66px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.8);
+      display: none;
+      align-items: center;
+      gap: 14px;
+      background: rgba(15, 23, 42, 0.82);
       border: 1px solid rgba(251, 191, 36, 0.45);
       padding: 6px 16px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
       color: #fbbf24;
-      display: none;
       z-index: 10;
     }
 
@@ -114,6 +267,77 @@
       z-index: 12;
     }
 
+    /* Map 2 Finish Overlay */
+    #finishModal {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+    .finish-card {
+      background: rgba(15, 23, 42, 0.96);
+      border: 2px solid #4ade80;
+      border-radius: 18px;
+      padding: 28px 34px;
+      width: min(380px, 90vw);
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+    }
+    .finish-card h2 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      font-weight: 900;
+      color: #4ade80;
+    }
+    .finish-stats {
+      margin: 18px 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .stat-box {
+      background: rgba(30, 41, 59, 0.8);
+      padding: 10px 6px;
+      border-radius: 10px;
+    }
+    .stat-box span {
+      display: block;
+      font-size: 10px;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+    .stat-box strong {
+      font-size: 16px;
+      color: #f8fafc;
+    }
+    .finish-btns {
+      display: flex;
+      gap: 10px;
+    }
+    .finish-btns button {
+      flex: 1;
+      padding: 11px;
+      border-radius: 10px;
+      border: none;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    #btnReplayPark {
+      background: #22c55e;
+      color: #052e16;
+    }
+    #btnFinishTutorial {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    /* Trick Controls */
     #trickButtons {
       position: fixed;
       bottom: 48px;
@@ -159,24 +383,97 @@
   </style>
 </head>
 <body>
+  <!-- Top HUD -->
   <div id="hud">
     <div>MAP <span id="mapName" class="purple">1: TUTORIAL</span></div>
     <div>SPEED <span id="speed" class="cyan">0 km/h</span></div>
     <div>SCORE <span id="score" class="gold">0</span></div>
     <div>FLIPS <span id="flips" class="green">0</span></div>
     <div>STATE <span id="air" class="cyan">GROUND</span></div>
-    <button id="mapSwitchBtn" type="button">Skip to Map 2</button>
+    <button id="mapSwitchBtn" class="hud-btn" type="button">Skip to Map 2</button>
+    <button id="adminTriggerBtn" class="hud-btn" type="button">8282240571</button>
   </div>
 
+  <!-- Admin Code Prompt -->
+  <div id="adminCodeModal">
+    <div class="admin-code-card">
+      <h3>ADMIN ACCESS</h3>
+      <p>Enter admin code to open controls.</p>
+      <input id="adminCodeInput" type="password" placeholder="CODE" maxlength="10" autocomplete="off" />
+      <div id="adminCodeError"></div>
+      <div class="modal-row">
+        <button id="adminCodeSubmit" type="button">UNLOCK</button>
+        <button id="adminCodeCancel" type="button">CANCEL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Panel -->
+  <div id="adminPanel">
+    <h3>
+      <span>ADMIN TUNING</span>
+      <button id="closeAdminBtn" class="hud-btn" type="button">X</button>
+    </h3>
+    <div class="admin-row">
+      <label><span>Hop / Jump Height</span><span id="valHop">9.0</span></label>
+      <input id="rngHop" type="range" min="5" max="22" step="0.5" value="9.0" />
+    </div>
+    <div class="admin-row">
+      <label><span>Ramp Launch Boost</span><span id="valRamp">1.15x</span></label>
+      <input id="rngRamp" type="range" min="0.6" max="2.4" step="0.05" value="1.15" />
+    </div>
+    <div class="admin-row">
+      <label><span>Flip Spin Speed</span><span id="valFlip">6.8</span></label>
+      <input id="rngFlip" type="range" min="3" max="14" step="0.2" value="6.8" />
+    </div>
+    <div class="admin-row">
+      <label><span>Max Bike Speed</span><span id="valSpeed">26</span></label>
+      <input id="rngSpeed" type="range" min="15" max="50" step="1" value="26" />
+    </div>
+    <div class="admin-row">
+      <label><span>Gravity</span><span id="valGrav">11.2</span></label>
+      <input id="rngGrav" type="range" min="5" max="20" step="0.4" value="11.2" />
+    </div>
+    <div class="admin-actions">
+      <button id="btnAdminReset" type="button">Reset Defaults</button>
+      <button id="btnAdminFinish" type="button">Warp to Finish</button>
+    </div>
+  </div>
+
+  <!-- Tutorial Banner -->
   <div id="tutorialBanner">
     <div id="tutStepLabel">STEP 1 OF 5</div>
     <div id="tutPrompt">Press A or D (Left / Right) to Steer!</div>
     <div id="tutSub">Carve left and right down the trail</div>
   </div>
 
-  <div id="jumpTypeTag">LINE: FLOW KICKER</div>
+  <!-- Map 2 Progress & Feature Tag -->
+  <div id="parkBar">
+    <span id="jumpTypeTag">LINE: FLOW KICKER</span>
+    <span>&bull;</span>
+    <span id="finishDistTag">FINISH: 920m</span>
+  </div>
+
   <div id="flipCallout">BACKFLIP!</div>
 
+  <!-- Map 2 Finish Modal -->
+  <div id="finishModal">
+    <div class="finish-card">
+      <h2>FINISH LINE CROSSED!</h2>
+      <div style="font-size:13px;color:#94a3b8;">Clean run down Freeride Park</div>
+      <div class="finish-stats">
+        <div class="stat-box"><span>SCORE</span><strong id="finScore">0</strong></div>
+        <div class="stat-box"><span>FLIPS</span><strong id="finFlips">0</strong></div>
+        <div class="stat-box"><span>TIME</span><strong id="finTime">0.0s</strong></div>
+      </div>
+      <div class="finish-btns">
+        <button id="btnReplayPark" type="button">RIDE AGAIN</button>
+        <button id="btnFinishTutorial" type="button">TUTORIAL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trick Controls -->
   <div id="trickButtons">
     <button id="btnBackflip" class="flip-btn" type="button">BACKFLIP (Q)</button>
     <button id="btnFrontflip" class="flip-btn" type="button">FRONTFLIP (E)</button>
@@ -195,11 +492,129 @@
   <script type="module">
     import * as THREE from 'three';
 
+    // --- Tunable Physics Settings (Editable via Admin Panel) ---
+    const DEFAULTS = {
+      hopPower: 9.0,
+      rampBoost: 1.15,
+      flipSpeed: 6.8,
+      maxSpeed: 26,
+      gravity: 11.2
+    };
+    const tuning = { ...DEFAULTS };
+
+    // --- Admin Code & Panel Logic ---
+    const ADMIN_CODE = '2405';
+    let adminUnlocked = false;
+    let adminModalOpen = false;
+
+    const adminTriggerBtn = document.getElementById('adminTriggerBtn');
+    const adminCodeModal = document.getElementById('adminCodeModal');
+    const adminCodeInput = document.getElementById('adminCodeInput');
+    const adminCodeError = document.getElementById('adminCodeError');
+    const adminCodeSubmit = document.getElementById('adminCodeSubmit');
+    const adminCodeCancel = document.getElementById('adminCodeCancel');
+    const adminPanel = document.getElementById('adminPanel');
+    const closeAdminBtn = document.getElementById('closeAdminBtn');
+
+    function openAdminCodeModal() {
+      this.blur();
+      if (adminUnlocked) {
+        adminPanel.style.display = adminPanel.style.display === 'block' ? 'none' : 'block';
+        return;
+      }
+      adminModalOpen = true;
+      adminCodeError.textContent = '';
+      adminCodeInput.value = '';
+      adminCodeModal.style.display = 'flex';
+      setTimeout(() => adminCodeInput.focus(), 20);
+    }
+
+    function closeAdminCodeModal() {
+      adminModalOpen = false;
+      adminCodeModal.style.display = 'none';
+    }
+
+    function verifyAdminCode() {
+      if (adminCodeInput.value.trim() === ADMIN_CODE) {
+        adminUnlocked = true;
+        closeAdminCodeModal();
+        adminPanel.style.display = 'block';
+      } else {
+        adminCodeError.textContent = 'Wrong code.';
+      }
+    }
+
+    adminTriggerBtn.addEventListener('click', openAdminCodeModal);
+    adminCodeCancel.addEventListener('click', closeAdminCodeModal);
+    adminCodeSubmit.addEventListener('click', verifyAdminCode);
+    closeAdminBtn.addEventListener('click', () => {
+      adminPanel.style.display = 'none';
+    });
+
+    adminCodeInput.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key === 'Enter') verifyAdminCode();
+      if (e.key === 'Escape') closeAdminCodeModal();
+    });
+
+    const rngHop = document.getElementById('rngHop');
+    const rngRamp = document.getElementById('rngRamp');
+    const rngFlip = document.getElementById('rngFlip');
+    const rngSpeed = document.getElementById('rngSpeed');
+    const rngGrav = document.getElementById('rngGrav');
+
+    const valHop = document.getElementById('valHop');
+    const valRamp = document.getElementById('valRamp');
+    const valFlip = document.getElementById('valFlip');
+    const valSpeed = document.getElementById('valSpeed');
+    const valGrav = document.getElementById('valGrav');
+
+    function syncAdminSliders() {
+      rngHop.value = tuning.hopPower;
+      rngRamp.value = tuning.rampBoost;
+      rngFlip.value = tuning.flipSpeed;
+      rngSpeed.value = tuning.maxSpeed;
+      rngGrav.value = tuning.gravity;
+
+      valHop.textContent = tuning.hopPower.toFixed(1);
+      valRamp.textContent = `${tuning.rampBoost.toFixed(2)}x`;
+      valFlip.textContent = tuning.flipSpeed.toFixed(1);
+      valSpeed.textContent = `${tuning.maxSpeed}`;
+      valGrav.textContent = tuning.gravity.toFixed(1);
+    }
+
+    rngHop.addEventListener('input', () => {
+      tuning.hopPower = parseFloat(rngHop.value);
+      valHop.textContent = tuning.hopPower.toFixed(1);
+    });
+    rngRamp.addEventListener('input', () => {
+      tuning.rampBoost = parseFloat(rngRamp.value);
+      valRamp.textContent = `${tuning.rampBoost.toFixed(2)}x`;
+    });
+    rngFlip.addEventListener('input', () => {
+      tuning.flipSpeed = parseFloat(rngFlip.value);
+      valFlip.textContent = tuning.flipSpeed.toFixed(1);
+    });
+    rngSpeed.addEventListener('input', () => {
+      tuning.maxSpeed = parseFloat(rngSpeed.value);
+      valSpeed.textContent = `${tuning.maxSpeed}`;
+    });
+    rngGrav.addEventListener('input', () => {
+      tuning.gravity = parseFloat(rngGrav.value);
+      valGrav.textContent = tuning.gravity.toFixed(1);
+    });
+
+    document.getElementById('btnAdminReset').addEventListener('click', () => {
+      Object.assign(tuning, DEFAULTS);
+      syncAdminSliders();
+    });
+
+    // --- Three.js Scene Setup ---
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#9ec5e8');
-    scene.fog = new THREE.Fog('#9ec5e8', 80, 320);
+    scene.fog = new THREE.Fog('#9ec5e8', 90, 340);
 
-    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 450);
+    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 480);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -223,7 +638,12 @@
     scene.add(dirLight);
     scene.add(dirLight.target);
 
+    // --- Map & Finish Configuration ---
     let currentMap = 'tutorial';
+    const FINISH_Z = 920;
+    let runFinished = false;
+    let runTime = 0;
+
     const PARK_JUMPS = ['FLOW KICKER', 'DOUBLE ROLLER', 'BIG BOOTER', 'STEP-DOWN'];
 
     function getGroundY(x, z) {
@@ -241,7 +661,8 @@
           }
         }
       } else {
-        if (z > 25) {
+        // Park jumps up to FINISH_Z, then smooth run-out past the finish arch
+        if (z > 25 && z < FINISH_Z - 14) {
           const idx = Math.floor((z - 25) / 75);
           const type = idx % 4;
           const local = (z - 25) % 75;
@@ -283,11 +704,11 @@
       return y;
     }
 
-    // Extra-long terrain strip streamed frequently so ground never disappears
-    const chunkLength = 420;
-    const chunkWidth = 140;
+    // --- Continuous Terrain Streaming (No Disappear & No White Void Behind) ---
+    const chunkLength = 560;
+    const chunkWidth = 150;
     const segX = 56;
-    const segZ = 180;
+    const segZ = 200;
 
     const terrainGeo = new THREE.PlaneGeometry(chunkWidth, chunkLength, segX, segZ);
     terrainGeo.rotateX(-Math.PI / 2);
@@ -303,6 +724,7 @@
     });
     const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
     terrainMesh.receiveShadow = true;
+    terrainMesh.frustumCulled = false;
     scene.add(terrainMesh);
 
     function updateTerrainGeometry(centerZ) {
@@ -324,8 +746,44 @@
       posAttr.needsUpdate = true;
       colAttr.needsUpdate = true;
       terrainGeo.computeVertexNormals();
+      terrainGeo.computeBoundingSphere();
+      terrainGeo.computeBoundingBox();
     }
 
+    // --- Map 2 Finish Arch ---
+    const finishGroup = new THREE.Group();
+    const pillarGeo = new THREE.CylinderGeometry(0.25, 0.32, 5.2, 10);
+    const pillarMat = new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.4 });
+    const leftPillar = new THREE.Mesh(pillarGeo, pillarMat);
+    leftPillar.position.set(-5.2, 2.6, 0);
+    leftPillar.castShadow = true;
+    finishGroup.add(leftPillar);
+
+    const rightPillar = new THREE.Mesh(pillarGeo, pillarMat);
+    rightPillar.position.set(5.2, 2.6, 0);
+    rightPillar.castShadow = true;
+    finishGroup.add(rightPillar);
+
+    const bannerGeo = new THREE.BoxGeometry(11.2, 0.9, 0.3);
+    const bannerMat = new THREE.MeshStandardMaterial({ color: '#22c55e', roughness: 0.35 });
+    const finishBanner = new THREE.Mesh(bannerGeo, bannerMat);
+    finishBanner.position.set(0, 4.9, 0);
+    finishBanner.castShadow = true;
+    finishGroup.add(finishBanner);
+
+    const stripeGeo = new THREE.BoxGeometry(1.1, 0.92, 0.34);
+    const stripeMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.6 });
+    for (let s = -4; s <= 4; s += 2) {
+      const stripe = new THREE.Mesh(stripeGeo, stripeMat);
+      stripe.position.set(s, 4.9, 0);
+      finishGroup.add(stripe);
+    }
+
+    finishGroup.position.set(0, getGroundY(0, FINISH_Z), FINISH_Z);
+    finishGroup.visible = false;
+    scene.add(finishGroup);
+
+    // --- Pine Trees ---
     const trees = [];
     const trunkGeo = new THREE.CylinderGeometry(0.18, 0.28, 3.2, 6);
     const trunkMat = new THREE.MeshStandardMaterial({ color: '#4a2e1b', roughness: 0.9 });
@@ -357,6 +815,7 @@
       trees.push({ mesh: tree, x: tx, z: tz });
     }
 
+    // --- MTB + Rider + Helmet ---
     const bikeGroup = new THREE.Group();
     scene.add(bikeGroup);
 
@@ -439,6 +898,7 @@
     visor.castShadow = true;
     headGroup.add(visor);
 
+    // --- UI & Controls ---
     const keys = {};
     const btnBackflip = document.getElementById('btnBackflip');
     const btnFrontflip = document.getElementById('btnFrontflip');
@@ -449,7 +909,10 @@
     const tutStepLabel = document.getElementById('tutStepLabel');
     const tutPrompt = document.getElementById('tutPrompt');
     const tutSub = document.getElementById('tutSub');
+    const parkBar = document.getElementById('parkBar');
     const jumpTypeTag = document.getElementById('jumpTypeTag');
+    const finishDistTag = document.getElementById('finishDistTag');
+    const finishModal = document.getElementById('finishModal');
 
     document.querySelectorAll('button').forEach((btn) => {
       btn.addEventListener('keydown', (e) => {
@@ -525,16 +988,19 @@
     let tutTransitionTimer = 0;
 
     function updateTutorialUI() {
+      finishModal.style.display = 'none';
       if (currentMap !== 'tutorial') {
         tutorialBanner.style.display = 'none';
-        jumpTypeTag.style.display = 'block';
+        parkBar.style.display = 'flex';
+        finishGroup.visible = true;
         mapNameEl.textContent = '2: FREERIDE PARK';
         mapSwitchBtn.textContent = 'Back to Tutorial';
         return;
       }
 
       tutorialBanner.style.display = 'block';
-      jumpTypeTag.style.display = 'none';
+      parkBar.style.display = 'none';
+      finishGroup.visible = false;
       mapNameEl.textContent = '1: TUTORIAL';
       mapSwitchBtn.textContent = 'Skip to Map 2';
 
@@ -547,7 +1013,7 @@
       } else {
         tutStepLabel.textContent = 'TUTORIAL COMPLETE!';
         tutPrompt.textContent = 'Loading Map 2: Freeride Jump Park...';
-        tutSub.textContent = 'Different jump lines ahead!';
+        tutSub.textContent = 'Ride to the finish line at 920m!';
         tutorialBanner.style.borderColor = '#4ade80';
       }
     }
@@ -564,8 +1030,35 @@
 
     let state, score, flipsCount, lastTerrainZ;
 
+    function triggerFinishLine() {
+      if (runFinished) return;
+      runFinished = true;
+      score += 500;
+      document.getElementById('finScore').textContent = Math.floor(score);
+      document.getElementById('finFlips').textContent = flipsCount;
+      document.getElementById('finTime').textContent = `${runTime.toFixed(1)}s`;
+      finishModal.style.display = 'flex';
+    }
+
+    document.getElementById('btnReplayPark').addEventListener('click', () => {
+      loadMap('park');
+    });
+    document.getElementById('btnFinishTutorial').addEventListener('click', () => {
+      loadMap('tutorial');
+    });
+    document.getElementById('btnAdminFinish').addEventListener('click', () => {
+      if (currentMap !== 'park') loadMap('park');
+      state.z = FINISH_Z - 2;
+      state.x = 0;
+      state.y = getGroundY(0, state.z);
+      updateTerrainGeometry(state.z + 150);
+      lastTerrainZ = state.z + 150;
+    });
+
     function loadMap(mapId) {
       currentMap = mapId;
+      runFinished = false;
+      runTime = 0;
       if (mapId === 'tutorial') {
         tutStep = 0;
         tutBoostDone = false;
@@ -584,6 +1077,10 @@
     function resetState() {
       const startZ = 6;
       const startY = getGroundY(0, startZ);
+      runFinished = false;
+      runTime = 0;
+      finishModal.style.display = 'none';
+
       state = {
         x: 0,
         y: startY,
@@ -601,11 +1098,13 @@
       };
       score = 0;
       flipsCount = 0;
-      lastTerrainZ = startZ + 140;
+
+      // Center terrain so 180 units stay behind the bike and 380 units stay ahead
+      lastTerrainZ = startZ + 190;
       updateTerrainGeometry(lastTerrainZ);
 
       for (const t of trees) {
-        t.z = startZ + Math.random() * 260 - 15;
+        t.z = startZ + Math.random() * 280 - 20;
         t.mesh.position.set(t.x, getGroundY(t.x, t.z), t.z);
       }
 
@@ -615,6 +1114,7 @@
     }
 
     window.addEventListener('keydown', (e) => {
+      if (adminModalOpen) return;
       if (e.code === 'Space' || e.key === ' ') {
         e.preventDefault();
       }
@@ -638,6 +1138,7 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
+    syncAdminSliders();
     loadMap('tutorial');
     const clock = new THREE.Clock();
 
@@ -653,11 +1154,11 @@
         }
       }
 
-      const steerLeft = keys['a'] || keys['arrowleft'];
-      const steerRight = keys['d'] || keys['arrowright'];
-      const boost = keys['w'] || keys['arrowup'];
-      const brake = keys['s'] || keys['arrowdown'];
-      const hop = keys[' '];
+      const steerLeft = !adminModalOpen && (keys['a'] || keys['arrowleft']);
+      const steerRight = !adminModalOpen && (keys['d'] || keys['arrowright']);
+      const boost = !adminModalOpen && (keys['w'] || keys['arrowup']);
+      const brake = !adminModalOpen && (keys['s'] || keys['arrowdown']);
+      const hop = !adminModalOpen && keys[' '];
 
       if (currentMap === 'tutorial') {
         if (tutStep === 0 && (steerLeft || steerRight)) {
@@ -671,6 +1172,8 @@
             tutPrompt.textContent = 'Great! Now press S to Brake!';
           }
         }
+      } else if (!runFinished) {
+        runTime += dt;
       }
 
       if (state.hopCD > 0) state.hopCD -= dt;
@@ -684,9 +1187,8 @@
       const heightAboveGround = state.y - groundY;
       const wasGrounded = state.grounded;
 
-      // Launch cleanly off park jump lips
       if (currentMap === 'park' && state.grounded && state.airTimer <= 0 && slopeZ > 0.16 && state.vz > 8.5) {
-        state.vy = Math.max(6.5, state.vz * slopeZ * 1.15);
+        state.vy = Math.max(6.5, state.vz * slopeZ * tuning.rampBoost);
         state.grounded = false;
         state.airTimer = 0.34;
       }
@@ -701,8 +1203,9 @@
 
       if (state.grounded) {
         const baseDrive = currentMap === 'tutorial' ? 9.0 : 11.0;
+        const speedCap = runFinished ? 10 : tuning.maxSpeed;
         state.vz += ((-slopeZ * 11 + (boost ? 12 : 0) - (brake ? 14 : 0) + (baseDrive - state.vz) * 1.4)) * dt;
-        state.vz = THREE.MathUtils.clamp(state.vz, 2, 26);
+        state.vz = THREE.MathUtils.clamp(state.vz, 2, speedCap);
 
         const steerInput = (steerLeft ? -1 : 0) + (steerRight ? 1 : 0);
         state.yaw += -steerInput * 2.1 * dt;
@@ -717,7 +1220,7 @@
         }
 
         if (hop && state.hopCD <= 0) {
-          state.vy = 9.0;
+          state.vy = tuning.hopPower;
           state.grounded = false;
           state.airTimer = 0.34;
           state.suspension = 0.14;
@@ -728,18 +1231,16 @@
           }
         }
 
-        // Snap flipAngle cleanly onto nearest full rotation + terrainPitch on ground
         const twoPi = Math.PI * 2;
         const nearestTurn = Math.round((state.flipAngle - terrainPitch) / twoPi) * twoPi + terrainPitch;
         state.flipAngle += (nearestTurn - state.flipAngle) * 20 * dt;
         state.flipAccum = 0;
         document.getElementById('air').textContent = 'GROUND';
       } else {
-        state.vy -= 11.2 * dt;
+        state.vy -= tuning.gravity * dt;
 
         const flipDir = (holdBackflip ? -1 : 0) + (holdFrontflip ? 1 : 0);
-        const flipSpeed = 6.8;
-        const deltaFlip = flipDir * flipSpeed * dt;
+        const deltaFlip = flipDir * tuning.flipSpeed * dt;
 
         state.flipAngle += deltaFlip;
         state.flipAccum += deltaFlip;
@@ -768,6 +1269,10 @@
       state.y += state.vy * dt;
       state.z += state.vz * dt;
 
+      if (currentMap === 'park' && !runFinished && state.z >= FINISH_Z) {
+        triggerFinishLine();
+      }
+
       const currentGroundY = getGroundY(state.x, state.z);
       if (state.grounded || (state.airTimer <= 0 && state.y < currentGroundY)) {
         state.y = currentGroundY;
@@ -788,21 +1293,23 @@
       rearWheel.rotation.x += wheelRot;
       frontWheel.rotation.x += wheelRot;
 
-      if (currentMap === 'park' && state.z > 10) {
-        const upcomingSection = Math.floor((state.z + 15 - 25) / 75);
+      if (currentMap === 'park') {
+        const upcomingSection = Math.floor((Math.max(25, state.z + 15) - 25) / 75);
         const label = PARK_JUMPS[((upcomingSection % 4) + 4) % 4];
         jumpTypeTag.textContent = `LINE: ${label}`;
+        const rem = Math.max(0, Math.ceil(FINISH_Z - state.z));
+        finishDistTag.textContent = rem > 0 ? `FINISH: ${rem}m` : 'FINISH: CROSSED!';
       }
 
-      // Stream terrain every 70 units well before reaching the front edge
-      if (state.z > lastTerrainZ - 140) {
-        lastTerrainZ += 70;
+      // Stream terrain well ahead while keeping 180+ units behind camera
+      if (state.z > lastTerrainZ - 90) {
+        lastTerrainZ = state.z + 190;
         updateTerrainGeometry(lastTerrainZ);
       }
 
       for (const t of trees) {
-        if (t.z < state.z - 25) {
-          t.z = state.z + 220 + Math.random() * 90;
+        if (t.z < state.z - 35) {
+          t.z = state.z + 240 + Math.random() * 90;
           t.mesh.position.set(t.x, getGroundY(t.x, t.z), t.z);
         }
       }
@@ -819,7 +1326,9 @@
       camera.position.lerp(desiredCamPos, 1 - Math.pow(0.002, dt));
       camera.lookAt(state.x * 0.85, state.y + 1.4, state.z + 12);
 
-      score += state.vz * dt * 2;
+      if (!runFinished) {
+        score += state.vz * dt * 2;
+      }
       document.getElementById('speed').textContent = `${Math.round(state.vz * 3.6)} km/h`;
       document.getElementById('score').textContent = Math.floor(score);
       document.getElementById('flips').textContent = flipsCount;
@@ -830,4 +1339,4 @@
     animate();
   </script>
 </body>
-</html>l
+</html>
