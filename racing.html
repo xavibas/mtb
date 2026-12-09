@@ -136,6 +136,79 @@
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
     }
 
+    /* Main Menu Hero & Cards */
+    .menu-hero {
+      text-align: center;
+      padding: 18px 12px 22px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .menu-hero h2 {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      background: linear-gradient(90deg, #f8fafc, #38bdf8, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .menu-hero p {
+      margin: 8px auto 0;
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 560px;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .menu-tile {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .menu-tile:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .menu-tile h3 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .menu-tile p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .menu-footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #09101d;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+    }
+
     .setup-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -415,21 +488,75 @@
     <div class="topbar">
       <div>
         <h1>Circuit Rush 3D</h1>
-        <p id="raceSub">3 laps to win • Flat Circle + Edge Barriers • Longer Laps • Fixed A/D • Shift Drift</p>
+        <p id="raceSub">Main Menu • Manual Gas (W/↑) • Fixed A=Left / D=Right • Straight Finish Line</p>
       </div>
       <div class="pills">
         <span class="pill accent" id="lapPill">Lap: 1/3</span>
         <span class="pill gold" id="posPill">Pos: 1st</span>
         <span class="pill good" id="ptsPill">Points: 0</span>
-        <button class="btn" id="garageBtn" type="button">Garage / Modes</button>
+        <button class="btn" id="mainMenuBtn" type="button">Main Menu</button>
+        <button class="btn" id="garageBtn" type="button">Garage</button>
         <a class="btn" href="./index.html">Hub</a>
       </div>
     </div>
 
-    <section class="card" id="garageScreen">
+    <!-- MAIN MENU SCREEN -->
+    <section class="card" id="mainMenuScreen">
+      <div class="menu-hero">
+        <h2>CIRCUIT RUSH 3D</h2>
+        <p>Flat 3D circular circuit with edge barriers, manual gas &amp; braking, fixed A/D steering, Shift drift boost, and massive floor trails.</p>
+      </div>
+
+      <div class="menu-grid">
+        <div class="menu-tile">
+          <div>
+            <h3>🏁 Free Play</h3>
+            <p>Practice laps at your own pace with full manual throttle, drift corners, and floor trails.</p>
+          </div>
+          <button class="btn primary" data-quick-mode="free" type="button">Play Free Run</button>
+        </div>
+
+        <div class="menu-tile">
+          <div>
+            <h3>🏆 Grand Prix</h3>
+            <p>3-race championship against AI karts across bigger flat circuits.</p>
+          </div>
+          <button class="btn gold" data-quick-mode="gp" type="button">Start Grand Prix</button>
+        </div>
+
+        <div class="menu-tile">
+          <div>
+            <h3>👥 Race Friends</h3>
+            <p>Create or join a room code and race head-to-head for 3 laps.</p>
+          </div>
+          <button class="btn" data-quick-mode="friends" type="button">Friends Lobby</button>
+        </div>
+
+        <div class="menu-tile">
+          <div>
+            <h3>⏱️ Time Trial</h3>
+            <p>Solo 3-lap sprint against the stopwatch to set your personal record.</p>
+          </div>
+          <button class="btn good" data-quick-mode="time" type="button">Start Time Trial</button>
+        </div>
+      </div>
+
+      <div class="menu-footer-bar">
+        <div class="stat-line" style="margin:0;">
+          Selected Kart: <strong id="menuSelectedCarLabel" style="color:var(--gold);">Apex GT</strong> • Driver: <strong id="menuDriverLabel" style="color:var(--text);">Racer 1</strong>
+        </div>
+        <div class="row-inline">
+          <button class="btn" id="menuOpenGarageBtn" type="button">Customize Kart &amp; Name</button>
+          <button class="btn primary" id="menuQuickStartBtn" type="button">Race Now ▶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GARAGE / MODE SETUP SCREEN -->
+    <section class="card hidden" id="garageScreen">
       <div class="setup-grid">
         <div class="box">
-          <h2>1. Choose Mode</h2>
+          <h2>1. Mode &amp; Driver</h2>
           <label for="racerNameInput">Your Name</label>
           <input id="racerNameInput" type="text" value="Racer 1" maxlength="16" />
 
@@ -442,7 +569,7 @@
           </div>
 
           <div class="stat-line" id="modeDescText" style="margin-top:10px;">
-            Long flat circle with edge barriers — A goes left, D goes right, W/↑ gas, Shift drift, E/button boost.
+            Manual driving (no auto-drive) — hold W/↑ for gas, A goes left, D goes right, Shift to drift, E/button boost.
           </div>
 
           <div id="gpInfoBox" class="hidden" style="margin-top:12px;">
@@ -501,8 +628,11 @@
             <div class="stat-line">Smooth steering and drift control around every long lap.</div>
           </div>
 
-          <div style="margin-top:16px;">
-            <button class="btn primary" id="startRaceBtn" type="button" style="width:100%;padding:12px;">
+          <div class="row-inline" style="margin-top:16px;">
+            <button class="btn" id="garageBackMenuBtn" type="button" style="flex:1;padding:12px;">
+              ← Main Menu
+            </button>
+            <button class="btn primary" id="startRaceBtn" type="button" style="flex:2;padding:12px;">
               Start 3-Lap Race
             </button>
           </div>
@@ -510,6 +640,7 @@
       </div>
     </section>
 
+    <!-- RACE SCREEN -->
     <section class="race-area" id="raceScreen">
       <div class="card">
         <div class="viewport-wrap" id="viewportWrap">
@@ -520,7 +651,8 @@
             <p id="finishSummary" style="margin:0;color:var(--muted);max-width:440px;"></p>
             <div class="row-inline">
               <button class="btn good" id="nextEventBtn" type="button">Race Again (3 Laps)</button>
-              <button class="btn" id="backGarageBtn" type="button">Change Car / Mode</button>
+              <button class="btn" id="backGarageBtn" type="button">Garage</button>
+              <button class="btn primary" id="finishMainMenuBtn" type="button">Main Menu</button>
             </div>
           </div>
         </div>
@@ -541,7 +673,7 @@
 
         <div class="controls-bar">
           <div>
-            Left: <strong>A / ←</strong> • Right: <strong>D / →</strong> • Gas: <strong>W / ↑</strong> • Brake/Rev: <strong>S / ↓</strong> • Drift: <strong>Shift</strong> • Boost: <strong>E</strong>
+            Left: <strong>A / ←</strong> • Right: <strong>D / →</strong> • Gas (Hold): <strong>W / ↑</strong> • Brake/Rev: <strong>S / ↓</strong> • Drift: <strong>Shift</strong> • Boost: <strong>E</strong>
           </div>
           <div class="row-inline">
             <button class="btn" id="padLeft" type="button">◀ Left (A)</button>
@@ -592,7 +724,7 @@
           color: 0xef4444,
           maxSpeed: 2.8,
           accel: 0.055,
-          brake: 0.07,
+          brake: 0.075,
           turnRate: 0.018,
           driftTurnBonus: 0.014,
           driftChargeRate: 1.2,
@@ -603,7 +735,7 @@
           color: 0x38bdf8,
           maxSpeed: 2.35,
           accel: 0.058,
-          brake: 0.07,
+          brake: 0.075,
           turnRate: 0.026,
           driftTurnBonus: 0.022,
           driftChargeRate: 1.7,
@@ -614,7 +746,7 @@
           color: 0x22c55e,
           maxSpeed: 2.58,
           accel: 0.056,
-          brake: 0.07,
+          brake: 0.075,
           turnRate: 0.022,
           driftTurnBonus: 0.018,
           driftChargeRate: 1.4,
@@ -623,13 +755,12 @@
       };
 
       const MODE_INFO = {
-        free: 'Long flat circle with edge barriers — A goes left, D goes right, W/↑ gas, Shift drift, E/button boost.',
+        free: 'Manual driving (no auto-drive) — hold W/↑ for gas, A goes left, D goes right, Shift to drift, E/button boost.',
         gp: '3-stage championship vs AI karts around the long flat circle.',
         friends: 'Share a room code and race karts around the long flat circle.',
         time: 'Beat the clock across 3 long laps — faster runs award extra bonus points.'
       };
 
-      // Longer laps via larger flat circle radii
       const GP_TRACKS = [
         {
           name: 'Long Circle I',
@@ -727,7 +858,11 @@
         return GP_TRACKS[selectedMode === 'gp' ? gpStage % GP_TRACKS.length : 0];
       }
 
-      // lane: -1 = inner edge (left side relative to forward tangent), +1 = outer edge (right side)
+      // Counter-clockwise circle:
+      // Forward tangent = (-sin(theta), 0, cos(theta)).
+      // Relative to forward tangent:
+      //   LEFT  = +outRadial = (cos(theta), 0, sin(theta))  -> lane > 0 is LEFT side of road
+      //   RIGHT = -outRadial = (-cos(theta), 0, -sin(theta)) -> lane < 0 is RIGHT side of road
       function getCircleFrame(u, lane, track) {
         const theta = u * Math.PI * 2;
         const halfW = track.roadWidth * 0.5;
@@ -737,13 +872,10 @@
         const z = Math.sin(theta) * r;
         const pos = new THREE.Vector3(x, 0, z);
 
-        // Counter-clockwise tangent in XZ plane: (-sin(theta), 0, cos(theta))
         const tangent = new THREE.Vector3(-Math.sin(theta), 0, Math.cos(theta)).normalize();
         const outRadial = new THREE.Vector3(Math.cos(theta), 0, Math.sin(theta)).normalize();
-        // Right vector when facing along tangent: (cos(theta), 0, sin(theta)) = outRadial
-        const right = outRadial.clone();
 
-        return { pos, tangent, outRadial, right };
+        return { pos, tangent, outRadial };
       }
 
       function getTrackCircumference(track) {
@@ -846,7 +978,7 @@
 
         trackGroup.add(innerLine, outerLine, centerDashedLine);
 
-        // Continuous segmented barriers along BOTH inner and outer edges
+        // Edge barriers on inner & outer borders
         const barrierSegs = 120;
         const arcStep = (Math.PI * 2) / barrierSegs;
         const barrierHeight = 3.2;
@@ -860,10 +992,9 @@
             roughness: 0.5
           });
 
-          // Inner & outer edge barrier segments
           [
-            { r: innerR - barrierThick * 0.4, laneSign: -1 },
-            { r: outerR + barrierThick * 0.4, laneSign: 1 }
+            { r: innerR - barrierThick * 0.4 },
+            { r: outerR + barrierThick * 0.4 }
           ].forEach((edge) => {
             const segLen = edge.r * arcStep * 1.04;
             const bGeo = new THREE.BoxGeometry(barrierThick, barrierHeight, segLen);
@@ -881,35 +1012,45 @@
           });
         }
 
-        // Start/Finish Gantry Arch at u = 0
+        // STRAIGHT Start/Finish Line & Arch cutting perpendicular across the track at u = 0
+        // At u = 0: position is (radius, 0, 0), radial width is along X, forward direction is along +Z
         const sf = getCircleFrame(0, 0, track);
         const arch = new THREE.Group();
         arch.position.copy(sf.pos);
+        // Align arch so its width spans radially (X-axis) straight across the road from inner to outer barrier
+        arch.rotation.y = Math.atan2(sf.tangent.x, sf.tangent.z);
 
+        // Straight checkered/gold finish line strip spanning full roadWidth across the track
         const strip = new THREE.Mesh(
-          new THREE.BoxGeometry(6, 0.25, track.roadWidth),
-          new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0x332200 })
+          new THREE.BoxGeometry(track.roadWidth, 0.22, 6),
+          new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0x442b00 })
         );
-        strip.position.y = 0.12;
+        strip.position.y = 0.11;
+
+        const checkerWhite = new THREE.Mesh(
+          new THREE.BoxGeometry(track.roadWidth, 0.24, 2.2),
+          new THREE.MeshBasicMaterial({ color: 0xf8fafc })
+        );
+        checkerWhite.position.y = 0.12;
 
         const pGeo = new THREE.BoxGeometry(2.6, 20, 2.6);
         const pMat = new THREE.MeshStandardMaterial({ color: 0xef4444 });
         const pL = new THREE.Mesh(pGeo, pMat);
-        pL.position.set(0, 10, -halfW - 1.5);
+        pL.position.set(-halfW - 1.5, 10, 0);
         const pR = new THREE.Mesh(pGeo, pMat);
-        pR.position.set(0, 10, halfW + 1.5);
+        pR.position.set(halfW + 1.5, 10, 0);
 
         const banner = new THREE.Mesh(
-          new THREE.BoxGeometry(2.8, 4.0, track.roadWidth + 5.6),
+          new THREE.BoxGeometry(track.roadWidth + 5.6, 4.0, 2.8),
           new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x1e293b })
         );
         banner.position.set(0, 20, 0);
 
-        arch.add(strip, pL, pR, banner);
+        arch.add(strip, checkerWhite, pL, pR, banner);
         trackGroup.add(arch);
 
         // Boost pads along the flat circle
-        const padGeo = new THREE.BoxGeometry(16, 0.2, 8);
+        const padGeo = new THREE.BoxGeometry(8, 0.2, 16);
         const padMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 0.85 });
         boostPadFractions.forEach((frac) => {
           const pf = getCircleFrame(frac, 0, track);
@@ -1090,7 +1231,7 @@
             brake: spec.brake,
             turnRate: spec.turnRate,
             driftTurnBonus: spec.driftTurnBonus,
-            lane: -0.2,
+            lane: 0.2,
             speed: 0,
             lap: 1,
             lapPos: 0.002,
@@ -1104,13 +1245,13 @@
         if (selectedMode === 'gp' || selectedMode === 'friends') {
           const rivals = selectedMode === 'friends'
             ? [
-                { name: 'Friend 1', color: 0xf59e0b, pace: 2.3, lane: 0.25, startPos: 0.01 },
-                { name: 'Friend 2', color: 0xa855f7, pace: 2.15, lane: -0.45, startPos: 0.018 }
+                { name: 'Friend 1', color: 0xf59e0b, pace: 2.3, lane: -0.25, startPos: 0.01 },
+                { name: 'Friend 2', color: 0xa855f7, pace: 2.15, lane: 0.45, startPos: 0.018 }
               ]
             : [
-                { name: 'Viper Bot', color: 0xfbbf24, pace: 2.42, lane: 0.25, startPos: 0.01 },
-                { name: 'Turbo Bot', color: 0xa855f7, pace: 2.26, lane: -0.45, startPos: 0.018 },
-                { name: 'Drift Bot', color: 0xec4899, pace: 2.1, lane: 0.45, startPos: 0.026 }
+                { name: 'Viper Bot', color: 0xfbbf24, pace: 2.42, lane: -0.25, startPos: 0.01 },
+                { name: 'Turbo Bot', color: 0xa855f7, pace: 2.26, lane: 0.45, startPos: 0.018 },
+                { name: 'Drift Bot', color: 0xec4899, pace: 2.1, lane: -0.45, startPos: 0.026 }
               ];
 
           rivals.forEach((r, idx) => {
@@ -1188,10 +1329,11 @@
           const backDist = boostActiveTimer > 0 ? 17.5 : 15;
           const camHeight = isDrifting ? 6.6 : 6.0;
 
+          // outRadial points LEFT of tangent; so +outRadial * yawOffset shifts camera smoothly with car yaw
           const desiredCamPos = pf.pos
             .clone()
             .addScaledVector(pf.tangent, -backDist)
-            .addScaledVector(pf.outRadial, -player.yawOffset * 7);
+            .addScaledVector(pf.outRadial, player.yawOffset * 7);
           desiredCamPos.y = camHeight;
 
           camera.position.lerp(desiredCamPos, 0.25);
@@ -1291,11 +1433,12 @@
           if (r.finished) return;
 
           if (r.isPlayer) {
-            // Forward tangent = (-sin(theta), 0, cos(theta)).
-            // Rotating forward by -yawOffset around +Y turns left; +yawOffset turns right.
-            // Inward (left) = -lane; outward (right) = +lane.
+            // Fixed A / D mapping:
+            // On counter-clockwise ring, +outRadial is LEFT and -outRadial is RIGHT.
+            // steer = -1 when A/Left pressed -> lane increases (+outRadial = LEFT)
+            // steer = +1 when D/Right pressed -> lane decreases (-outRadial = RIGHT)
             const steer = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
-            const moving = Math.abs(r.speed) > 0.05;
+            const moving = Math.abs(r.speed) > 0.02;
             const revSign = r.speed < -0.02 ? -1 : 1;
 
             if (keys.drift && moving) {
@@ -1306,8 +1449,7 @@
               if (isDrifting) {
                 driftCharge = Math.min(100, driftCharge + spec.driftChargeRate);
                 const driftDelta = (steer * 0.65 + driftDir * 0.75) * (r.turnRate + spec.driftTurnBonus) * revSign;
-                r.lane += driftDelta;
-                // steer = -1 (A/Left) -> yawOffset > 0 (turns left); steer = +1 (D/Right) -> yawOffset < 0 (turns right)
+                r.lane -= driftDelta;
                 r.yawOffset += ((-driftDir * 0.42 - steer * 0.14) - r.yawOffset) * 0.22;
               }
             } else {
@@ -1315,7 +1457,7 @@
                 releaseDriftBoost();
               }
               if (moving) {
-                r.lane += steer * r.turnRate * revSign;
+                r.lane -= steer * r.turnRate * revSign;
               }
               r.yawOffset += ((-steer * 0.16) - r.yawOffset) * 0.2;
             }
@@ -1329,6 +1471,7 @@
               r.speed *= 0.94;
             }
 
+            // Strictly NO auto-drive: only moves when Gas (W/↑), Brake/Reverse (S/↓), or Boost is active
             if (boostActiveTimer > 0) {
               r.speed = Math.min(spec.maxSpeed + spec.boostPower, r.speed + 0.09);
             } else if (keys.gas) {
@@ -1340,8 +1483,9 @@
             } else if (keys.brake) {
               r.speed = Math.max(-0.9, r.speed - r.brake);
             } else {
-              r.speed *= 0.982;
-              if (Math.abs(r.speed) < 0.008) r.speed = 0;
+              // Coasts cleanly to a full stop when no gas/brake is held
+              r.speed *= 0.94;
+              if (Math.abs(r.speed) < 0.015) r.speed = 0;
             }
 
             if (moving) {
@@ -1355,19 +1499,22 @@
             const aiLaneTarget = Math.sin(r.progress * Math.PI * 6 + r.name.length * 1.8) * 0.42;
             const laneDiff = aiLaneTarget - r.lane;
             r.lane += laneDiff * 0.04;
-            r.yawOffset += (-laneDiff * 0.25 - r.yawOffset) * 0.15;
+            r.yawOffset += (laneDiff * 0.25 - r.yawOffset) * 0.15;
           }
 
-          boostPadFractions.forEach((bp) => {
-            const diff = Math.abs(r.lapPos - bp);
-            if (diff < 0.007 && Math.abs(r.lane) < 0.35) {
-              r.speed = Math.min(r.maxSpeed + 0.75, r.speed + 0.065);
-              if (r.isPlayer) {
-                boostEnergy = Math.min(100, boostEnergy + 1.4);
-                totalPoints += 2;
+          // Boost pads only trigger if moving
+          if (Math.abs(r.speed) > 0.05) {
+            boostPadFractions.forEach((bp) => {
+              const diff = Math.abs(r.lapPos - bp);
+              if (diff < 0.007 && Math.abs(r.lane) < 0.35) {
+                r.speed = Math.min(r.maxSpeed + 0.75, r.speed + 0.065);
+                if (r.isPlayer) {
+                  boostEnergy = Math.min(100, boostEnergy + 1.4);
+                  totalPoints += 2;
+                }
               }
-            }
-          });
+            });
+          }
 
           const step = r.speed / circumference;
           r.lapPos += step;
@@ -1401,9 +1548,56 @@
         animFrame = requestAnimationFrame(tickRace);
       }
 
+      function resetInputKeys() {
+        keys.left = false;
+        keys.right = false;
+        keys.gas = false;
+        keys.brake = false;
+        keys.drift = false;
+      }
+
+      function showScreen(screenName) {
+        raceActive = false;
+        isDrifting = false;
+        driftCharge = 0;
+        resetInputKeys();
+        cancelAnimationFrame(animFrame);
+
+        document.getElementById('mainMenuScreen').classList.toggle('hidden', screenName !== 'menu');
+        document.getElementById('garageScreen').classList.toggle('hidden', screenName !== 'garage');
+        document.getElementById('raceScreen').classList.toggle('active', screenName === 'race');
+
+        syncMenuLabels();
+
+        if (screenName === 'menu') {
+          raceSub.textContent = 'Main Menu • Manual Gas (W/↑) • Fixed A=Left / D=Right • Straight Finish Line';
+        } else if (screenName === 'garage') {
+          raceSub.textContent = 'Garage & Mode Setup • Pick your kart and mode';
+        }
+      }
+
+      function syncMenuLabels() {
+        const name = document.getElementById('racerNameInput').value.trim() || 'Racer 1';
+        document.getElementById('menuSelectedCarLabel').textContent = CAR_SPECS[selectedCarKey].name;
+        document.getElementById('menuDriverLabel').textContent = name;
+      }
+
+      function selectModeUI(mode) {
+        selectedMode = mode;
+        document.querySelectorAll('#modeGroup .choice-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.mode === mode);
+        });
+        document.getElementById('modeDescText').textContent = MODE_INFO[selectedMode] || '';
+        document.getElementById('gpInfoBox').classList.toggle('hidden', selectedMode !== 'gp');
+        document.getElementById('friendsBox').classList.toggle('hidden', selectedMode !== 'friends');
+        document.getElementById('timeTrialBox').classList.toggle('hidden', selectedMode !== 'time');
+      }
+
       function startRace() {
         const track = currentTrack();
+        resetInputKeys();
         finishBanner.classList.add('hidden');
+        document.getElementById('mainMenuScreen').classList.add('hidden');
         document.getElementById('garageScreen').classList.add('hidden');
         document.getElementById('raceScreen').classList.add('active');
 
@@ -1428,7 +1622,7 @@
             : selectedMode === 'time'
               ? 'Time Trial'
               : 'Free Play';
-        raceSub.textContent = `${modeText} • ${CAR_SPECS[selectedCarKey].name} • ${track.name} • 3 Laps to Win`;
+        raceSub.textContent = `${modeText} • ${CAR_SPECS[selectedCarKey].name} • Hold W/↑ for Gas • 3 Laps`;
 
         updateHud();
         syncKartTransforms();
@@ -1436,16 +1630,37 @@
         animFrame = requestAnimationFrame(tickRace);
       }
 
-      document.querySelectorAll('#modeGroup .choice-btn').forEach((btn) => {
+      // Main Menu Buttons
+      document.querySelectorAll('[data-quick-mode]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          document.querySelectorAll('#modeGroup .choice-btn').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          selectedMode = btn.dataset.mode;
-          document.getElementById('modeDescText').textContent = MODE_INFO[selectedMode] || '';
-          document.getElementById('gpInfoBox').classList.toggle('hidden', selectedMode !== 'gp');
-          document.getElementById('friendsBox').classList.toggle('hidden', selectedMode !== 'friends');
-          document.getElementById('timeTrialBox').classList.toggle('hidden', selectedMode !== 'time');
+          const mode = btn.dataset.quickMode;
+          selectModeUI(mode);
+          if (mode === 'friends') {
+            showScreen('garage');
+          } else {
+            if (mode === 'gp') {
+              gpStage = 0;
+              gpSeriesPoints = 0;
+              document.getElementById('gpStageLabel').textContent = `1 of ${GP_TRACKS.length}`;
+              document.getElementById('gpSeriesPts').textContent = '0';
+            }
+            startRace();
+          }
         });
+      });
+
+      document.getElementById('menuOpenGarageBtn').addEventListener('click', () => showScreen('garage'));
+      document.getElementById('menuQuickStartBtn').addEventListener('click', () => startRace());
+      document.getElementById('mainMenuBtn').addEventListener('click', () => showScreen('menu'));
+      document.getElementById('garageBtn').addEventListener('click', () => showScreen('garage'));
+      document.getElementById('garageBackMenuBtn').addEventListener('click', () => showScreen('menu'));
+      document.getElementById('finishMainMenuBtn').addEventListener('click', () => showScreen('menu'));
+      document.getElementById('backGarageBtn').addEventListener('click', () => showScreen('garage'));
+
+      document.getElementById('racerNameInput').addEventListener('input', syncMenuLabels);
+
+      document.querySelectorAll('#modeGroup .choice-btn').forEach((btn) => {
+        btn.addEventListener('click', () => selectModeUI(btn.dataset.mode));
       });
 
       document.querySelectorAll('.car-card').forEach((card) => {
@@ -1453,6 +1668,7 @@
           document.querySelectorAll('.car-card').forEach((c) => c.classList.remove('active'));
           card.classList.add('active');
           selectedCarKey = card.dataset.car;
+          syncMenuLabels();
         });
       });
 
@@ -1492,19 +1708,6 @@
         startRace();
       });
 
-      document.getElementById('backGarageBtn').addEventListener('click', openGarage);
-      document.getElementById('garageBtn').addEventListener('click', openGarage);
-
-      function openGarage() {
-        raceActive = false;
-        isDrifting = false;
-        driftCharge = 0;
-        cancelAnimationFrame(animFrame);
-        document.getElementById('raceScreen').classList.remove('active');
-        document.getElementById('garageScreen').classList.remove('hidden');
-        raceSub.textContent = '3 laps to win • Flat Circle + Edge Barriers • Longer Laps • Fixed A/D • Shift Drift';
-      }
-
       document.getElementById('boostBtn').addEventListener('click', triggerBoost);
 
       const driftBtn = document.getElementById('driftBtn');
@@ -1522,6 +1725,8 @@
           if (isDrifting) releaseDriftBoost();
         }
       });
+
+      window.addEventListener('blur', resetInputKeys);
 
       window.addEventListener('keydown', (e) => {
         const tag = document.activeElement && document.activeElement.tagName;
@@ -1629,6 +1834,7 @@
         adminMsg.textContent = 'Restarted';
       });
 
+      syncMenuLabels();
       updateHud();
     })();
   </script>
